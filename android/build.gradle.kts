@@ -16,6 +16,12 @@ subprojects {
         if (project.name == "on_audio_query_android") {
             extensions.configure<com.android.build.gradle.LibraryExtension> {
                 namespace = "com.lucasjosino.on_audio_query"
+
+                // Match the plugin's Kotlin JVM target on the Java 17 runner.
+                compileOptions {
+                    sourceCompatibility = JavaVersion.VERSION_17
+                    targetCompatibility = JavaVersion.VERSION_17
+                }
             }
         }
     }
