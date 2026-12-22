@@ -85,9 +85,17 @@ class _SettingsPageState extends State<SettingsPage> {
             valueListenable: themeNotifier,
             builder: (context, mode, _) {
               return SwitchListTile(
+                // Reserve the same thumb radius in both Material 3 switch states.
+                thumbIcon: const WidgetStatePropertyAll(Icon(null)),
+                thumbColor: const WidgetStatePropertyAll(Colors.white),
+                trackOutlineColor: const WidgetStatePropertyAll(
+                  Colors.transparent,
+                ),
+                inactiveTrackColor: const Color(0xFF6486AB),
+                activeTrackColor: Theme.of(context).colorScheme.primary,
                 secondary: const Icon(Icons.dark_mode_outlined),
                 title: const Text(
-                  'Dark mode',
+                  'Dark Mode',
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 subtitle: Text(
@@ -109,7 +117,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   : Icons.notifications_off_outlined,
             ),
             title: const Text(
-              'Notification controls',
+              'Notification Controls',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             subtitle: Text(
@@ -123,7 +131,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ]),
         _label(context, 'Library'),
-        // the counts update by themselves; Rescan music is part of this card
+        // the counts update by themselves; Rescan Music is part of this card
         ListenableBuilder(
           listenable: Listenable.merge([
             songsNotifier,
@@ -138,7 +146,7 @@ class _SettingsPageState extends State<SettingsPage> {
             return _card(context, [
               _countTile(
                 Icons.library_music_outlined,
-                'Songs found',
+                'Songs Found',
                 songs.length,
               ),
               Divider(height: 1, color: borderColorOf(context)),
@@ -153,7 +161,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ListTile(
                 leading: const Icon(Icons.refresh),
                 title: const Text(
-                  'Rescan music',
+                  'Rescan Music',
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 subtitle: Text(
@@ -174,7 +182,7 @@ class _SettingsPageState extends State<SettingsPage> {
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             subtitle: Text(
-              'A simple player for the MP3 files on your phone.',
+              'Offline music player',
               style: TextStyle(color: muted),
             ),
             trailing: const Icon(Icons.chevron_right),
@@ -184,7 +192,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ListTile(
             leading: const Icon(Icons.code),
             title: const Text(
-              'Developed by:',
+              'Developed by',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             subtitle: Text(

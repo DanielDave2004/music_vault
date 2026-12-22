@@ -190,23 +190,3 @@ ThemeData buildTheme(Brightness brightness) {
     ),
   );
 }
-
-// Sun / moon button
-class ThemeToggleButton extends StatelessWidget {
-  const ThemeToggleButton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<ThemeMode>(
-      valueListenable: themeNotifier,
-      builder: (context, mode, child) {
-        final isDark = mode == ThemeMode.dark;
-        return IconButton(
-          tooltip: isDark ? 'Switch to light theme' : 'Switch to dark theme',
-          icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-          onPressed: toggleTheme,
-        );
-      },
-    );
-  }
-}

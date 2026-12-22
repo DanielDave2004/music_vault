@@ -880,34 +880,21 @@ Future<void> showInfoDialog(BuildContext context) async {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Center(
-                child: Text('Version 1.0.0', style: TextStyle(color: muted)),
+                child: Text(
+                  'Version 1.0.0 · Portfolio Demo',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: muted),
+                ),
               ),
               const SizedBox(height: 14),
               const Text(
-                'A simple music player. Music Vault finds the MP3 files '
-                'on your phone and plays them, even with the screen off.',
+                'Play MP3 files stored on your phone, even with the screen off.',
                 style: TextStyle(height: 1.4),
               ),
               const SizedBox(height: 16),
-              infoRow(
-                Icons.library_music_outlined,
-                'Finds every MP3 on your phone',
-              ),
-              infoRow(
-                Icons.album_outlined,
-                'Songs grouped by album and by artist',
-              ),
-              infoRow(Icons.queue_music, 'Make your own playlists'),
-              infoRow(
-                Icons.edit_outlined,
-                'Edit the song name, artist and album',
-              ),
-              infoRow(
-                Icons.photo_library_outlined,
-                'Add your own cover photos',
-              ),
-              infoRow(Icons.star_outline, 'Star your favorite songs'),
-              infoRow(Icons.brightness_6_outlined, 'Light and dark modes'),
+              infoRow(Icons.album_outlined, 'Browse albums and artists'),
+              infoRow(Icons.queue_music, 'Create playlists and save favorites'),
+              infoRow(Icons.edit_outlined, 'Edit song details and cover art'),
             ],
           ),
         ),

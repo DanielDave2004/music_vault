@@ -229,7 +229,6 @@ class _MainState extends State<myHomePage> {
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 22),
         ),
         actions: [
-          const ThemeToggleButton(),
           IconButton(
             tooltip: 'About Music Vault',
             icon: const Icon(Icons.info_outline),
@@ -422,162 +421,236 @@ class _MainState extends State<myHomePage> {
 
   // ===== DRAWER =====
   Widget _buildDrawer(BuildContext context) {
-    final top = MediaQuery.of(context).padding.top;
     final scheme = Theme.of(context).colorScheme;
+    final muted = mutedColorOf(context);
+    final border = borderColorOf(context);
+
+    Widget section(String title) => Padding(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+      child: Text(
+        title,
+        style: TextStyle(
+          color: muted,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+
+    Widget statistic(String label, int count) => Expanded(
+      child: Column(
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '$count',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: scheme.secondary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 12),
+          ),
+        ],
+      ),
+    );
 
     return Drawer(
-      // Builder: the counts are worked out only when the drawer is opened
-      child: Builder(
-        builder: (context) {
-          final songs = songsNotifier.value;
-          final albumCount = groupSongs(songs, 'album').length;
-          final artistCount = groupSongs(songs, 'artist').length;
+      width: MediaQuery.sizeOf(context).width.clamp(0.0, 300.0).toDouble(),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      shape: const RoundedRectangleBorder(),
+      child: SafeArea(
+        child: ListenableBuilder(
+          listenable: Listenable.merge([
+            songsNotifier,
+            favoritesNotifier,
+            playlistsNotifier,
+          ]),
+          builder: (context, _) {
+            final songs = songsNotifier.value;
+            final favorites = _favoriteCount;
+            final playlists = playlistsNotifier.value.length;
+            final albumCount = groupSongs(songs, 'album').length;
+            final artistCount = groupSongs(songs, 'artist').length;
 
-          return Column(
-            children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(20, top + 20, 16, 18),
-                child: Row(
-                  children: [
-                    ImagePlaceholder(
-                      width: 46,
-                      height: 46,
-                      radius: 13,
-                      iconSize: 28,
-                      background: scheme.primary,
-                      iconColor: scheme.onPrimary,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Music Vault',
-                            style: TextStyle(
-                              fontSize: 19,
-                              fontWeight: FontWeight.w800,
+            return CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(12, 14, 12, 8),
+                  sliver: SliverList.list(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Row(
+                          children: [
+                            const ImagePlaceholder(
+                              width: 48,
+                              height: 48,
+                              radius: 14,
+                              iconSize: 32,
                             ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            '${songs.length} songs  ·  $_favoriteCount favorites',
-                            style: TextStyle(
-                              color: mutedColorOf(context),
-                              fontSize: 12,
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Music Vault',
+                                    style: TextStyle(
+                                      fontSize: 21,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Your Music Library',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: muted,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Divider(height: 1, color: borderColorOf(context)),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.all(12),
-                  children: [
-                    _drawerItem(
-                      context,
-                      const Icon(Icons.music_note_outlined),
-                      'Songs',
-                      0,
-                      count: songs.length,
-                    ),
-                    _drawerItem(
-                      context,
-                      const Icon(Icons.album_outlined),
-                      'Albums',
-                      1,
-                      count: albumCount,
-                    ),
-                    _drawerItem(
-                      context,
-                      const Icon(Icons.person_outline),
-                      'Artists',
-                      2,
-                      count: artistCount,
-                    ),
-                    _drawerItem(
-                      context,
-                      const Icon(Icons.queue_music_outlined),
-                      'Playlists',
-                      3,
-                      count: playlistsNotifier.value.length,
-                    ),
-                    // Favorites opens its own page
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: ListTile(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                            IconButton(
+                              tooltip: 'Close menu',
+                              icon: const Icon(Icons.close),
+                              onPressed: () => Navigator.pop(context),
+                            ),
+                          ],
                         ),
+                      ),
+                      Container(
+                        margin: const EdgeInsets.fromLTRB(4, 16, 4, 18),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                          horizontal: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: scheme.surface,
+                          border: Border.all(color: border),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            statistic('Songs', songs.length),
+                            statistic('Favorites', favorites),
+                            statistic('Playlists', playlists),
+                          ],
+                        ),
+                      ),
+                      Divider(height: 1, color: border),
+                      section('Library'),
+                      _drawerItem(
+                        context,
+                        const Icon(Icons.music_note_outlined),
+                        'Songs',
+                        0,
+                        count: songs.length,
+                      ),
+                      _drawerItem(
+                        context,
+                        const Icon(Icons.album_outlined),
+                        'Albums',
+                        1,
+                        count: albumCount,
+                      ),
+                      _drawerItem(
+                        context,
+                        const Icon(Icons.person_outline),
+                        'Artists',
+                        2,
+                        count: artistCount,
+                      ),
+                      _drawerItem(
+                        context,
+                        const Icon(Icons.queue_music_outlined),
+                        'Playlists',
+                        3,
+                        count: playlists,
+                      ),
+                      ListTile(
                         leading: const Icon(Icons.star_outline),
                         title: const Text(
                           'Favorites',
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                         trailing: Text(
-                          '$_favoriteCount',
+                          '$favorites',
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         onTap: () {
-                          Navigator.pop(context); // close the drawer
+                          Navigator.pop(context);
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) =>
+                              builder: (_) =>
                                   const SongListPage(kind: ListKind.favorites),
                             ),
                           );
                         },
                       ),
-                    ),
-                    _drawerItem(
-                      context,
-                      const Icon(Icons.settings_outlined),
-                      'Settings',
-                      4,
-                    ),
-                    const Divider(height: 24),
-                    ListTile(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                      Divider(height: 16, color: border),
+                      section('Management'),
+                      ListTile(
+                        leading: const Icon(Icons.refresh),
+                        title: const Text('Rescan Music'),
+                        onTap: () {
+                          Navigator.pop(context);
+                          _rescan();
+                        },
                       ),
-                      leading: const Icon(Icons.refresh),
-                      title: const Text(
-                        'Rescan music',
-                        style: TextStyle(fontWeight: FontWeight.w600),
+                      _drawerItem(
+                        context,
+                        const Icon(Icons.settings_outlined),
+                        'Settings',
+                        4,
                       ),
-                      onTap: () {
-                        Navigator.pop(context); // close the drawer
-                        _rescan();
-                      },
-                    ),
-                    ValueListenableBuilder<ThemeMode>(
-                      valueListenable: themeNotifier,
-                      builder: (context, mode, _) {
-                        return SwitchListTile(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          secondary: const Icon(Icons.dark_mode_outlined),
-                          title: const Text(
-                            'Dark mode',
-                            style: TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          value: mode == ThemeMode.dark,
-                          onChanged: (_) => toggleTheme(),
-                        );
-                      },
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Divider(height: 1, color: border),
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Music Vault · Version 1.0.0',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Designed for offline listening.',
+                                style: TextStyle(fontSize: 12, color: muted),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
