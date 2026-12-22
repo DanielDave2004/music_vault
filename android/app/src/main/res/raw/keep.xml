@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Release builds delete or rename resources that are only used by name at
+     runtime. The media notification finds its icon by name, so keep them. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:shrinkMode="lax"
+    tools:keep="@mipmap/*,@drawable/*" />
