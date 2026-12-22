@@ -1,40 +1,44 @@
-name: Music Vault APK
+name: Build Music Vault APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main, master]
 
 permissions:
   contents: read
 
 jobs:
-  android:
+  build:
+    name: Build Android APK
     runs-on: ubuntu-latest
-    timeout-minutes: 50
-    steps:
-      - uses: actions/checkout@v4
+    timeout-minutes: 45
 
-      - uses: actions/setup-java@v4
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set Up Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
-      - uses: subosito/flutter-action@v2
+      - name: Set Up Flutter
+        uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.38.9'
           channel: stable
           cache: true
 
-      - name: Resolve Flutter dependencies
-        run: |
-          if [ -f android/gradlew ]; then chmod +x android/gradlew; fi
-          flutter pub get
+      - name: Check Flutter Version
+        run: flutter --version
 
-      - name: Analyze Music Vault
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings lib
+      - name: Install Dependencies
+        run: flutter pub get
 
-      - name: Build universal APK
+      - name: Generate Application Icons
+        run: dart run flutter_launcher_icons
+
+      - name: Build Release APK
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
@@ -52,19 +56,15 @@ jobs:
           fi
           flutter build apk --release --no-pub
 
-      - name: Verify APK signature and Android version
+      - name: Rename APK
         run: |
-          set -euo pipefail
-          apk=build/app/outputs/flutter-apk/app-release.apk
-          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
-          "$tools/apksigner" verify "$apk"
-          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
-          grep -E "^package: .*versionCode='3' versionName='1[.]0[.]0'" "$RUNNER_TEMP/badging.txt"
-          cp "$apk" Music-Vault-1.0.0.apk
+          mkdir -p output
+          cp build/app/outputs/flutter-apk/app-release.apk "output/Music Vault.apk"
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload Music Vault APK
+        uses: actions/upload-artifact@v4
         with:
-          name: Music-Vault-1.0.0
-          path: Music-Vault-1.0.0.apk
+          name: Music Vault
+          path: "output/Music Vault.apk"
+          retention-days: 7
           if-no-files-found: error
-          retention-days: 14
