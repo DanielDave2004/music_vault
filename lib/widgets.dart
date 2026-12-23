@@ -97,12 +97,14 @@ class SongArtwork extends StatelessWidget {
   final Map<String, String> song;
   final double size;
   final double radius;
+  final double? placeholderIconSize;
 
   const SongArtwork({
     super.key,
     required this.song,
     required this.size,
     this.radius = 14,
+    this.placeholderIconSize,
   });
 
   @override
@@ -119,7 +121,7 @@ class SongArtwork extends StatelessWidget {
       height: size,
       radius: radius,
       icon: Icons.music_note,
-      iconSize: size * 0.5,
+      iconSize: placeholderIconSize ?? size * 0.5,
       background: scheme.primary,
       iconColor: scheme.onPrimary,
     );
@@ -313,10 +315,16 @@ class SongCard extends StatelessWidget {
             child: InkWell(
               onTap: onTap,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 0, 10),
+                padding: const EdgeInsets.all(12),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SongArtwork(song: song, size: 48, radius: 12),
+                    SongArtwork(
+                      song: song,
+                      size: 48,
+                      radius: 12,
+                      placeholderIconSize: 28,
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -327,61 +335,73 @@ class SongCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 15.5,
+                              fontSize: 16,
                               fontWeight: FontWeight.w700,
                               color: isCurrent ? scheme.secondary : null,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 6),
                           Text(
                             '${song['artist'] ?? ''}  ·  $length',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 12.5, color: muted),
+                            style: TextStyle(fontSize: 12, color: muted),
                           ),
                         ],
                       ),
                     ),
-                    IconButton(
-                      tooltip: isFavorite
-                          ? 'Remove from favorites'
-                          : 'Favorite',
-                      icon: Icon(
-                        isFavorite ? Icons.star : Icons.star_border,
-                        color: isFavorite ? scheme.secondary : muted,
-                      ),
-                      onPressed: () => toggleFavorite(path),
-                    ),
-                    PopupMenuButton<String>(
-                      tooltip: 'More',
-                      icon: Icon(Icons.more_vert, color: muted),
-                      onSelected: (value) {
-                        if (value == 'edit') {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => EditSong(song: song),
-                            ),
-                          );
-                        } else if (value == 'playlist') {
-                          showAddToPlaylistSheet(context, [path]);
-                        } else if (value == 'remove') {
-                          onRemove?.call();
-                        }
-                      },
-                      itemBuilder: (context) => [
-                        _menuItem('edit', Icons.edit_outlined, 'Edit info'),
-                        _menuItem(
-                          'playlist',
-                          Icons.playlist_add,
-                          'Add to playlist',
-                        ),
-                        if (onRemove != null)
-                          _menuItem(
-                            'remove',
-                            Icons.remove_circle_outline,
-                            'Remove from playlist',
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          constraints: const BoxConstraints(
+                            minWidth: 32,
+                            minHeight: 40,
                           ),
+                          padding: EdgeInsets.zero,
+                          tooltip: isFavorite
+                              ? 'Remove from favorites'
+                              : 'Favorite',
+                          icon: Icon(
+                            isFavorite ? Icons.star : Icons.star_border,
+                            size: 20,
+                            color: isFavorite ? scheme.secondary : muted,
+                          ),
+                          onPressed: () => toggleFavorite(path),
+                        ),
+                        PopupMenuButton<String>(
+                          padding: EdgeInsets.zero,
+                          tooltip: 'More',
+                          icon: const Icon(Icons.more_vert, size: 20),
+                          onSelected: (value) {
+                            if (value == 'edit') {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => EditSong(song: song),
+                                ),
+                              );
+                            } else if (value == 'playlist') {
+                              showAddToPlaylistSheet(context, [path]);
+                            } else if (value == 'remove') {
+                              onRemove?.call();
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            _menuItem('edit', Icons.edit_outlined, 'Edit info'),
+                            _menuItem(
+                              'playlist',
+                              Icons.playlist_add,
+                              'Add to playlist',
+                            ),
+                            if (onRemove != null)
+                              _menuItem(
+                                'remove',
+                                Icons.remove_circle_outline,
+                                'Remove from playlist',
+                              ),
+                          ],
+                        ),
                       ],
                     ),
                   ],
