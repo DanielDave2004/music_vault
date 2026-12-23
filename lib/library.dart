@@ -192,8 +192,6 @@ class GroupsTab extends StatelessWidget {
               return _Row(
                 leading: CollectionArtwork(
                   cover: groupCoverOf('artist', group.name),
-                  embeddedOnly: true,
-                  songs: group.songs,
                   size: 56,
                   radius: 28, // round, like a profile picture
                   icon: Icons.person,
@@ -567,9 +565,9 @@ class SongListPage extends StatelessWidget {
               children: [
                 CollectionArtwork(
                   cover: playlist?.cover ?? _groupCover,
-                  embeddedOnly:
-                      kind == ListKind.album || kind == ListKind.artist,
-                  songs: songs,
+                  embeddedOnly: kind == ListKind.album,
+                  // Artist portraits never inherit artwork from a track.
+                  songs: kind == ListKind.artist ? const [] : songs,
                   size: 128,
                   radius: kind == ListKind.artist ? 64 : 20,
                   icon: icon,
