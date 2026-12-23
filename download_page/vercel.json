@@ -1,0 +1,11 @@
+{
+  "headers": [
+    {
+      "source": "/downloads/Music%20Vault.apk",
+      "headers": [
+        { "key": "Content-Type", "value": "application/vnd.android.package-archive" },
+        { "key": "Content-Disposition", "value": "attachment; filename=\"Music Vault.apk\"" }
+      ]
+    }
+  ]
+}

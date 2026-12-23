@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 800" width="922" height="2048" font-family="Arial,sans-serif">
+<rect x="0" y="0" width="360" height="800" rx="0" fill="#f8f9fb" stroke="none"/>
+<text x="21" y="24" font-size="12" font-weight="700" fill="#161e28" text-anchor="start">9:41</text>
+<text x="332" y="24" font-size="13" font-weight="700" fill="#161e28" text-anchor="end">▴ ▰</text>
+<path fill="none" stroke="#161e28" stroke-width="2" d="M19 57h18M19 63h18M19 69h18"/>
+<text x="70" y="71" font-size="22" font-weight="700" fill="#161e28" text-anchor="start">Music Vault</text>
+<text x="322" y="70" font-size="21" font-weight="400" fill="#161e28" text-anchor="start">ⓘ</text>
+<rect x="16" y="104" width="328" height="51" rx="26" fill="white" stroke="#dce2eb"/>
+<text x="67" y="135" font-size="15" font-weight="400" fill="#596575" text-anchor="start">Search albums</text>
+<circle cx="37" cy="128" r="6" fill="none" stroke="#596575" stroke-width="2"/>
+<path fill="none" stroke="#596575" stroke-width="2" d="M42 133l6 6"/>
+<text x="22" y="185" font-size="16" font-weight="700" fill="#161e28" text-anchor="start">All Albums</text>
+<text x="261" y="185" font-size="15" font-weight="700" fill="#1976d2" text-anchor="start">＋ Album</text>
+<svg y="205" width="360" height="526">
+<rect x="16" y="0" width="159" height="253" rx="16" fill="white" stroke="#dce2eb"/>
+<clipPath id="a0">
+<rect x="16" y="0" width="159" height="200" rx="16"/>
+</clipPath>
+<g clip-path="url(#a0)">
+<svg x="16" y="0" width="159" height="159" viewBox="0 0 100 100">
+<rect width="100" height="100" fill="#89c9ff"/>
+<circle cx="68" cy="32" r="20" fill="#fff4d9"/>
+<path fill="#356aaf" d="M0 65 L30 21 60 57 100 32V100H0Z"/>
+<path fill="#102657" d="M0 57 Q40 118 100 51V100H0Z"/>
+<text x="7" y="90" font-size="8" font-weight="700" fill="white" text-anchor="start">BLUE HOUR</text>
+</svg>
+</g>
+<text x="28" y="189" font-size="15" font-weight="700" fill="#161e28" text-anchor="start">Blue Hour</text>
+<text x="146" y="189" font-size="19" font-weight="700" fill="#161e28" text-anchor="start">⋮</text>
+<text x="28" y="219" font-size="13" font-weight="400" fill="#596575" text-anchor="start">Mira Lane</text>
+<text x="28" y="236" font-size="12" font-weight="400" fill="#596575" text-anchor="start">12 songs</text>
+<rect x="185" y="0" width="159" height="253" rx="16" fill="white" stroke="#dce2eb"/>
+<clipPath id="a1">
+<rect x="185" y="0" width="159" height="200" rx="16"/>
+</clipPath>
+<g clip-path="url(#a1)">
+<svg x="185" y="0" width="159" height="159" viewBox="0 0 100 100">
+<rect width="100" height="100" fill="#ffbb94"/>
+<circle cx="32" cy="32" r="20" fill="#fff4d9"/>
+<path fill="#d55348" d="M0 65 L30 27 60 57 100 32V100H0Z"/>
+<path fill="#62223c" d="M0 57 Q40 110 100 51V100H0Z"/>
+<text x="7" y="90" font-size="8" font-weight="700" fill="white" text-anchor="start">AFTERGLOW</text>
+</svg>
+</g>
+<text x="197" y="189" font-size="15" font-weight="700" fill="#161e28" text-anchor="start">Afterglow</text>
+<text x="315" y="189" font-size="19" font-weight="700" fill="#161e28" text-anchor="start">⋮</text>
+<text x="197" y="219" font-size="13" font-weight="400" fill="#596575" text-anchor="start">Echo Park</text>
+<text x="197" y="236" font-size="12" font-weight="400" fill="#596575" text-anchor="start">12 songs</text>
+<rect x="16" y="264" width="159" height="253" rx="16" fill="white" stroke="#dce2eb"/>
+<clipPath id="a2">
+<rect x="16" y="264" width="159" height="200" rx="16"/>
+</clipPath>
+<g clip-path="url(#a2)">
+<svg x="16" y="264" width="159" height="159" viewBox="0 0 100 100">
+<rect width="100" height="100" fill="#9adacc"/>
+<circle cx="68" cy="32" r="20" fill="#fff4d9"/>
+<path fill="#208184" d="M0 65 L30 33 60 57 100 32V100H0Z"/>
+<path fill="#133b49" d="M0 57 Q40 102 100 51V100H0Z"/>
+<text x="7" y="90" font-size="8" font-weight="700" fill="white" text-anchor="start">SOFT FOCUS</text>
+</svg>
+</g>
+<text x="28" y="453" font-size="15" font-weight="700" fill="#161e28" text-anchor="start">Soft Focus</text>
+<text x="146" y="453" font-size="19" font-weight="700" fill="#161e28" text-anchor="start">⋮</text>
+<text x="28" y="483" font-size="13" font-weight="400" fill="#596575" text-anchor="start">June River</text>
+<text x="28" y="500" font-size="12" font-weight="400" fill="#596575" text-anchor="start">12 songs</text>
+<rect x="185" y="264" width="159" height="253" rx="16" fill="white" stroke="#dce2eb"/>
+<clipPath id="a3">
+<rect x="185" y="264" width="159" height="200" rx="16"/>
+</clipPath>
+<g clip-path="url(#a3)">
+<svg x="185" y="264" width="159" height="159" viewBox="0 0 100 100">
+<rect width="100" height="100" fill="#b3aeeb"/>
+<circle cx="32" cy="32" r="20" fill="#fff4d9"/>
+<path fill="#7064b1" d="M0 65 L30 39 60 57 100 32V100H0Z"/>
+<path fill="#302953" d="M0 57 Q40 94 100 51V100H0Z"/>
+<text x="7" y="90" font-size="8" font-weight="700" fill="white" text-anchor="start">NORTHERN SKY</text>
+</svg>
+</g>
+<text x="197" y="453" font-size="15" font-weight="700" fill="#161e28" text-anchor="start">Northern Sky</text>
+<text x="315" y="453" font-size="19" font-weight="700" fill="#161e28" text-anchor="start">⋮</text>
+<text x="197" y="483" font-size="13" font-weight="400" fill="#596575" text-anchor="start">Atlas Bay</text>
+<text x="197" y="500" font-size="12" font-weight="400" fill="#596575" text-anchor="start">12 songs</text>
+</svg>
+<rect x="0" y="731" width="360" height="69" rx="0" fill="white" stroke="#dce2eb"/>
+<text x="36" y="762" font-size="22" font-weight="700" fill="#596575" text-anchor="middle">♪</text>
+<text x="36" y="789" font-size="12" font-weight="600" fill="#161e28" text-anchor="middle">Songs</text>
+<rect x="77" y="739" width="62" height="31" rx="16" fill="#1976d2" stroke="none"/>
+<text x="108" y="762" font-size="22" font-weight="700" fill="white" text-anchor="middle">◉</text>
+<text x="108" y="789" font-size="12" font-weight="600" fill="#161e28" text-anchor="middle">Albums</text>
+<text x="180" y="762" font-size="22" font-weight="700" fill="#596575" text-anchor="middle">♙</text>
+<text x="180" y="789" font-size="12" font-weight="600" fill="#161e28" text-anchor="middle">Artists</text>
+<text x="252" y="762" font-size="22" font-weight="700" fill="#596575" text-anchor="middle">☷</text>
+<text x="252" y="789" font-size="12" font-weight="600" fill="#161e28" text-anchor="middle">Playlists</text>
+<text x="324" y="762" font-size="22" font-weight="700" fill="#596575" text-anchor="middle">⚙</text>
+<text x="324" y="789" font-size="12" font-weight="600" fill="#161e28" text-anchor="middle">Settings</text></svg>

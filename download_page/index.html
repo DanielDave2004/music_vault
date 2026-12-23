@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Download Music Vault for Android. Play local MP3s offline, organize playlists, and customize album covers.">
+    <meta name="theme-color" content="#f8f9fb">
+    <title>Music Vault | Offline Music Player for Android</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="./assets/music-vault-favicon.png">
+    <script>
+      // Apply the saved theme before the stylesheet renders.
+      try {
+        if (localStorage.getItem("music-vault-theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./script.js" defer></script>
+  </head>
+  <body>
+    <!-- Lightweight line icons, with no external icon library. -->
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="icon-download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+      </symbol>
+      <symbol id="icon-disc" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>
+      </symbol>
+      <symbol id="icon-play" viewBox="0 0 24 24">
+        <path d="M5 3 20 12 5 21Z"/>
+      </symbol>
+      <symbol id="icon-photo" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1"/><path d="m3 18 6-6 3 3 4-5 5 6"/>
+      </symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+      </symbol>
+      <symbol id="icon-install" viewBox="0 0 24 24">
+        <rect x="5" y="2.5" width="14" height="19" rx="2.5"/>
+        <path d="M9 17.5h6m-6-7 2 2 4-4"/>
+      </symbol>
+      <symbol id="icon-arrow" viewBox="0 0 24 24">
+        <path d="M5 12h14m-6-6 6 6-6 6"/>
+      </symbol>
+      <symbol id="icon-menu" viewBox="0 0 24 24">
+        <path d="M4 6h16M4 12h16M4 18h16"/>
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18"/>
+      </symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24">
+        <path d="M20.9 13.4A9 9 0 0 1 10.6 3.1 9 9 0 1 0 20.9 13.4Z"/>
+      </symbol>
+      <symbol id="icon-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+      </symbol>
+      <symbol id="icon-edit" viewBox="0 0 24 24">
+        <path d="M12 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9m2.5 1.5 4 4M10 14l1-4 7-7a2.8 2.8 0 0 1 4 4l-7 7-4 1Z"/>
+      </symbol>
+      <symbol id="icon-list" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="16" rx="2"/>
+        <path d="M7 9h.01M7 15h.01M10 9h7m-7 6h7"/>
+      </symbol>
+      <symbol id="icon-lock" viewBox="0 0 24 24">
+        <rect x="5" y="10" width="14" height="11" rx="2"/>
+        <path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/>
+      </symbol>
+      <symbol id="icon-star" viewBox="0 0 24 24">
+        <path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z"/>
+      </symbol>
+      <symbol id="icon-archive" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="4" rx="1"/>
+        <path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8m-10 5h6"/>
+      </symbol>
+      <symbol id="icon-backup" viewBox="0 0 24 24">
+        <path d="M3 10a9 9 0 1 1 2 8M3 4v6h6m3-4v6l4 2"/>
+      </symbol>
+      <symbol id="icon-transfer" viewBox="0 0 24 24">
+        <path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/>
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <path d="m5 12 5 5 9-10"/>
+      </symbol>
+      <symbol id="icon-chevron" viewBox="0 0 24 24">
+        <path d="m7 10 5 5 5-5"/>
+      </symbol>
+    </svg>
+
+    <a class="skip-link" href="#home">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand-group">
+          <a class="brand" href="#home">
+            <img src="./assets/music-vault-icon.png" alt="" width="35" height="35">
+            <span>Music Vault</span>
+          </a>
+        </div>
+        <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+          <a class="nav-link active" href="#home" aria-current="location">Home</a>
+          <a class="nav-link" href="#features">Features</a>
+          <a class="nav-link" href="#how-it-works">How It Works</a>
+          <a class="nav-link" href="#faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme">
+            <svg class="icon theme-moon" aria-hidden="true"><use href="#icon-moon"/></svg>
+            <svg class="icon theme-sun" aria-hidden="true"><use href="#icon-sun"/></svg>
+          </button>
+          <button class="icon-button menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">
+            <svg class="icon menu-open" aria-hidden="true"><use href="#icon-menu"/></svg>
+            <svg class="icon menu-close" aria-hidden="true"><use href="#icon-close"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="home">
+      <section class="hero container" id="download" aria-labelledby="hero-title">
+        <div class="hero-content">
+          <p class="platform">Android music player</p>
+          <h1 id="hero-title">Your music. <span>Play it offline.</span></h1>
+          <p class="hero-description">Play the MP3s on your phone, organize albums, and make playlists for every mood. Keep listening with the screen off.</p>
+
+          <div class="hero-actions">
+            <a class="button button-primary" id="download-button" aria-disabled="true" href="./downloads/Music%20Vault.apk" download="Music Vault.apk">
+              <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>
+              Download APK
+            </a>
+            <a class="button button-secondary" href="#how-it-works">
+              How It Works <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg>
+            </a>
+          </div>
+          <div class="download-meta">
+            <span>Android APK</span><span class="meta-dot" aria-hidden="true"></span><span>Direct download</span>
+          </div>
+          <p id="download-status" class="download-status" role="status" aria-live="polite"></p>
+
+          <div class="hero-benefits">
+            <span><svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg> No account required</span>
+            <span><svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg> Offline playback</span>
+          </div>
+        </div>
+
+        <figure class="showcase" aria-label="Music Vault app showcase">
+          <div class="phone-pair">
+            <div class="phone-preview">
+              <a class="phone-frame" href="./assets/music-vault-light.svg" target="_blank" rel="noopener noreferrer" aria-label="View the full-size Music Vault light mode preview">
+                <img src="./assets/music-vault-light.svg" alt="Music Vault light mode, showing albums in grid view" width="922" height="2048" decoding="async">
+              </a>
+            </div>
+
+            <div class="phone-preview">
+              <a class="phone-frame" href="./assets/music-vault-dark.svg" target="_blank" rel="noopener noreferrer" aria-label="View the full-size Music Vault dark mode preview">
+                <img src="./assets/music-vault-dark.svg" alt="Music Vault dark mode, showing songs in list view" width="922" height="2048" decoding="async">
+              </a>
+            </div>
+          </div>
+        </figure>
+      </section>
+
+      <section class="section features-section" id="features" aria-labelledby="features-title">
+        <div class="container">
+          <div class="section-heading reveal">
+            <h2 id="features-title">Your music library, your way.</h2>
+            <p>Find a song, build a playlist, or give an album a new cover.</p>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature-card reveal">
+              <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#icon-edit"/></svg></span>
+              <h3>Edit Song Details</h3>
+              <p>Update song titles, artists, and albums in your library.</p>
+            </article>
+            <article class="feature-card reveal">
+              <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg></span>
+              <h3>Playlists</h3>
+              <p>Group tracks for your commute, study sessions, or workouts.</p>
+            </article>
+            <article class="feature-card reveal">
+              <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#icon-disc"/></svg></span>
+              <h3>Albums and Artists</h3>
+              <p>Browse album covers or find every song by an artist.</p>
+            </article>
+            <article class="feature-card reveal">
+              <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#icon-star"/></svg></span>
+              <h3>Favorites</h3>
+              <p>Star a song and find it again with the Favorites filter.</p>
+            </article>
+            <article class="feature-card reveal">
+              <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg></span>
+              <h3>Background Playback</h3>
+              <p>Keep listening while you use other apps or lock your screen.</p>
+            </article>
+            <article class="feature-card reveal">
+              <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg></span>
+              <h3>Light and Dark Modes</h3>
+              <p>Choose a bright library or a darker view for late nights.</p>
+            </article>
+            <article class="feature-card reveal">
+              <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#icon-photo"/></svg></span>
+              <h3>Custom Artwork</h3>
+              <p>Choose separate photos for artists, albums, and playlists.</p>
+            </article>
+            <article class="feature-card reveal">
+              <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg></span>
+              <h3>Search and Sort</h3>
+              <p>Find songs by title, artist, or album and sort your results.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section container" id="how-it-works" aria-labelledby="install-title">
+        <div class="section-heading section-heading-row reveal">
+          <div>
+            <h2 id="install-title">How It Works</h2>
+            <p>Get Music Vault on your Android device in three simple steps.</p>
+          </div>
+          <a class="text-link" href="#download">
+            Get Music Vault <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg>
+          </a>
+        </div>
+
+        <ol class="step-grid reveal">
+          <li class="step-card">
+            <span class="step-icon">
+              <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>
+            </span>
+            <div class="step-content">
+              <span class="step-label">Step 1</span>
+              <h3>Download the APK</h3>
+              <p>Tap Download APK and save the Music Vault.apk file to your Android device.</p>
+            </div>
+            <span class="step-connector" aria-hidden="true">
+              <svg class="icon"><use href="#icon-arrow"/></svg>
+            </span>
+          </li>
+
+          <li class="step-card">
+            <span class="step-icon">
+              <svg class="icon" aria-hidden="true"><use href="#icon-install"/></svg>
+            </span>
+            <div class="step-content">
+              <span class="step-label">Step 2</span>
+              <h3>Install Music Vault</h3>
+              <p>Open the downloaded file and follow Android's on-screen installation instructions.</p>
+            </div>
+            <span class="step-connector" aria-hidden="true">
+              <svg class="icon"><use href="#icon-arrow"/></svg>
+            </span>
+          </li>
+
+          <li class="step-card">
+            <span class="step-icon">
+              <svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg>
+            </span>
+            <div class="step-content">
+              <span class="step-label">Step 3</span>
+              <h3>Play Your Music</h3>
+              <p>Allow access to your audio files, then tap a song to start listening.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="install-note reveal">
+          <svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg>
+          <p><strong>Installation permission:</strong> If Android asks you to allow installation from your browser or file manager, only allow trusted sources. You can turn the permission off again after installation.</p>
+        </div>
+      </section>
+
+      <section class="section faq-section" id="faq" aria-labelledby="faq-title">
+        <div class="container faq-layout">
+          <div class="section-heading reveal">
+            <h2 id="faq-title">Frequently Asked Questions</h2>
+            <p>Answers to common questions about installing and using Music Vault.</p>
+          </div>
+          <div class="faq-list reveal">
+            <details name="music-vault-faq">
+              <summary>Is Music Vault available for iOS?<svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
+              <p>This website currently provides an Android APK only.</p>
+            </details>
+            <details name="music-vault-faq">
+              <summary>Do I need an internet connection?<svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
+              <p>You'll need a connection to download the APK. Once installed, you can play MP3 files stored on your phone offline.</p>
+            </details>
+            <details name="music-vault-faq">
+              <summary>Do I need to create an account?<svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
+              <p>No. You can use Music Vault without creating an account.</p>
+            </details>
+            <details name="music-vault-faq">
+              <summary>Why does Android ask for installation permission?<svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></summary>
+              <p>Android may require permission to install APK files outside an app store. Only install files from sources you trust.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <a class="brand" href="#home"><img src="./assets/music-vault-icon.png" alt="" width="29" height="29"><span>Music Vault</span></a>
+          <span class="footer-credit">Portfolio Demo Project</span>
+        </div>
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="#home">Home</a>
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#faq">FAQ</a>
+          <a class="footer-external-link" href="https://github.com/DanielDave2004/music_vault" target="_blank" rel="noopener noreferrer">
+            GitHub
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 17 17 7M7 7h10v10"/>
+            </svg>
+          </a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
