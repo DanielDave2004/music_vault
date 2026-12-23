@@ -96,10 +96,10 @@ class _MainState extends State<myHomePage> {
   int _tab = tabNotifier.value;
 
   static const List<String> _searchHints = [
-    'Search songs, artists, albums',
-    'Search albums',
-    'Search artists',
-    'Search playlists',
+    'Search Songs, Artists, Albums',
+    'Search Albums',
+    'Search Artists',
+    'Search Playlists',
   ];
 
   @override
@@ -288,13 +288,13 @@ class _MainState extends State<myHomePage> {
     }
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 10, 16, _tab == 0 ? 0 : 8),
+      padding: EdgeInsets.fromLTRB(16, 10, 16, _tab <= 2 ? 0 : 8),
       child: TextField(
         controller: _searchController,
         textInputAction: TextInputAction.search,
         onChanged: (value) => setState(() => _query = value.trim()),
         decoration: InputDecoration(
-          hintText: _favoritesOnly ? 'Search favorites' : _searchHints[_tab],
+          hintText: _favoritesOnly ? 'Search Favorites' : _searchHints[_tab],
           prefixIcon: const Icon(Icons.search),
           suffixIcon: _query.isEmpty
               ? null
@@ -316,6 +316,11 @@ class _MainState extends State<myHomePage> {
   }
 
   // ===== WHICH TAB IS SHOWN =====
+  void _clearGroupSearch() {
+    _searchController.clear();
+    setState(() => _query = '');
+  }
+
   Widget _buildBody(BuildContext context) {
     if (_tab == 4) return SettingsPage(onRescan: _rescan);
 
@@ -326,7 +331,7 @@ class _MainState extends State<myHomePage> {
     if (!_hasPermission) {
       return EmptyState(
         icon: Icons.lock_outline,
-        title: 'Allow access to your music',
+        title: 'Allow Access to Your Music',
         message:
             'Music Vault needs permission to find the MP3 files on your phone.',
         action: ElevatedButton.icon(
@@ -344,9 +349,19 @@ class _MainState extends State<myHomePage> {
       case 0:
         return _buildSongsTab(context);
       case 1:
-        return GroupsTab(albums: true, query: _query, onRefresh: _refresh);
+        return GroupsTab(
+          onChanged: _clearGroupSearch,
+          albums: true,
+          query: _query,
+          onRefresh: _refresh,
+        );
       case 2:
-        return GroupsTab(albums: false, query: _query, onRefresh: _refresh);
+        return GroupsTab(
+          onChanged: _clearGroupSearch,
+          albums: false,
+          query: _query,
+          onRefresh: _refresh,
+        );
       default:
         return PlaylistsTab(query: _query);
     }
@@ -375,14 +390,14 @@ class _MainState extends State<myHomePage> {
         } else if (songs.isEmpty) {
           content = const EmptyState(
             icon: Icons.library_music_outlined,
-            title: 'No MP3 files found',
+            title: 'No MP3 Files Found',
             message:
                 'Add some music to your phone, then pull down to scan again.',
           );
         } else if (visible.isEmpty) {
           content = const EmptyState(
             icon: Icons.search_off,
-            title: 'No results',
+            title: 'No Results',
             message: 'Try a different word.',
           );
         } else {
@@ -573,7 +588,7 @@ class _MainState extends State<myHomePage> {
                                   ),
                                 ),
                                 IconButton(
-                                  tooltip: 'Close menu',
+                                  tooltip: 'Close Menu',
                                   icon: const Icon(Icons.close),
                                   onPressed: () => Navigator.pop(context),
                                 ),

@@ -182,7 +182,7 @@ class _SettingsPageState extends State<SettingsPage> {
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             subtitle: Text(
-              'Offline music player',
+              'Offline Music Player',
               style: TextStyle(color: muted),
             ),
             trailing: const Icon(Icons.chevron_right),

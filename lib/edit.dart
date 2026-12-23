@@ -145,10 +145,10 @@ class _EditSongState extends State<EditSong> {
 
     final discard = await showConfirmDialog(
       context,
-      title: 'Discard changes?',
+      title: 'Discard Changes?',
       message: 'Your edits will not be saved.',
       confirmText: 'Discard',
-      cancelText: 'Keep editing',
+      cancelText: 'Keep Editing',
       icon: Icons.delete_sweep_outlined,
     );
 
@@ -200,7 +200,7 @@ class _EditSongState extends State<EditSong> {
             icon: const Icon(Icons.close),
             onPressed: _cancel,
           ),
-          title: const Text('Edit song'),
+          title: const Text('Edit Song'),
           actions: [
             Padding(
               padding: const EdgeInsets.only(left: 4, right: 12),
@@ -252,7 +252,7 @@ class _EditSongState extends State<EditSong> {
                 TextButton.icon(
                   onPressed: _changeCover,
                   icon: const Icon(Icons.photo_library_outlined),
-                  label: const Text('Change cover photo'),
+                  label: const Text('Change Cover Photo'),
                 ),
                 const SizedBox(height: 16),
 
@@ -262,7 +262,7 @@ class _EditSongState extends State<EditSong> {
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
-                    labelText: 'Song name',
+                    labelText: 'Song Name',
                     prefixIcon: Icon(Icons.music_note_outlined),
                   ),
                 ),
@@ -292,7 +292,7 @@ class _EditSongState extends State<EditSong> {
                   child: TextButton.icon(
                     onPressed: _resetNames,
                     icon: const Icon(Icons.restore),
-                    label: const Text('Reset names to original'),
+                    label: const Text('Reset Names to Original'),
                   ),
                 ),
                 const SizedBox(height: 12),

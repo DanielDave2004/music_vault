@@ -360,7 +360,7 @@ class SongCard extends StatelessWidget {
                           ),
                           padding: EdgeInsets.zero,
                           tooltip: isFavorite
-                              ? 'Remove from favorites'
+                              ? 'Remove from Favorites'
                               : 'Favorite',
                           icon: Icon(
                             isFavorite ? Icons.star : Icons.star_border,
@@ -388,17 +388,17 @@ class SongCard extends StatelessWidget {
                             }
                           },
                           itemBuilder: (context) => [
-                            _menuItem('edit', Icons.edit_outlined, 'Edit info'),
+                            _menuItem('edit', Icons.edit_outlined, 'Edit Info'),
                             _menuItem(
                               'playlist',
                               Icons.playlist_add,
-                              'Add to playlist',
+                              'Add to Playlist',
                             ),
                             if (onRemove != null)
                               _menuItem(
                                 'remove',
                                 Icons.remove_circle_outline,
-                                'Remove from playlist',
+                                'Remove from Playlist',
                               ),
                           ],
                         ),
@@ -745,7 +745,7 @@ Future<CoverAction?> showCoverSheet(
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
               title: const Text(
-                'Choose from gallery',
+                'Choose from Gallery',
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
               onTap: () => Navigator.pop(sheetContext, CoverAction.choose),
@@ -754,7 +754,7 @@ Future<CoverAction?> showCoverSheet(
               ListTile(
                 leading: const Icon(Icons.hide_image_outlined),
                 title: const Text(
-                  'Remove cover photo',
+                  'Remove Cover Photo',
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 onTap: () => Navigator.pop(sheetContext, CoverAction.remove),
@@ -789,7 +789,7 @@ Future<void> showAddToPlaylistSheet(
                 const Padding(
                   padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
                   child: Text(
-                    'Add to playlist',
+                    'Add to Playlist',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                   ),
                 ),
@@ -802,14 +802,14 @@ Future<void> showAddToPlaylistSheet(
                     iconSize: 24,
                   ),
                   title: const Text(
-                    'New playlist',
+                    'New Playlist',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   onTap: () async {
                     final name = await showTextInputDialog(
                       sheetContext,
-                      title: 'New playlist',
-                      hint: 'Playlist name',
+                      title: 'New Playlist',
+                      hint: 'Playlist Name',
                       confirmText: 'Create',
                     );
                     if (name == null) return;
@@ -923,7 +923,7 @@ Future<void> showInfoDialog(BuildContext context) async {
           ElevatedButton(
             style: ElevatedButton.styleFrom(minimumSize: const Size(110, 44)),
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Got it'),
+            child: const Text('Got It'),
           ),
         ],
       );

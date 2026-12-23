@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:music_vault/groups.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:on_audio_query/on_audio_query.dart';
@@ -116,12 +117,12 @@ Future<List<Map<String, String>>> loadSongs() async {
 
     final rawArtist = (s.artist ?? '').trim();
     final artist = (rawArtist.isEmpty || rawArtist == '<unknown>')
-        ? 'Unknown artist'
+        ? 'Unknown Artist'
         : rawArtist;
 
     final rawAlbum = (s.album ?? '').trim();
     final album = (rawAlbum.isEmpty || rawAlbum == '<unknown>')
-        ? 'Unknown album'
+        ? 'Unknown Album'
         : rawAlbum;
 
     // the user's own edits win over the names inside the file
@@ -181,6 +182,81 @@ List<Map<String, String>> songsOfPaths(List<String> paths) {
   return result;
 }
 
+Map<String, String> _savedGroups = {};
+
+Iterable<String> savedGroupNames(String field) => _savedGroups.entries
+    .where((entry) => entry.key.startsWith('$field:'))
+    .map((entry) => entry.value);
+
+Future<Map<String, dynamic>> _readEdits() async {
+  final folder = await getVaultFolder();
+  final file = File('${folder.path}/edits.json');
+  if (!await file.exists()) return {};
+  return jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+}
+
+Future<void> _commitEdits(Map<String, dynamic> edits) async {
+  final folder = await getVaultFolder();
+  final path = '${folder.path}/edits.json';
+  final temp = File('$path.tmp');
+  await temp.writeAsString(jsonEncode(edits), flush: true);
+  await temp.rename(path);
+}
+
+Future<void> saveLibraryGroup(
+  String field,
+  String name, {
+  String? previous,
+  bool delete = false,
+  Set<String>? movePaths,
+}) async {
+  final edits = await _readEdits();
+  final covers = Map<String, String>.of(groupCoversNotifier.value);
+  final oldPhoto = previous == null ? '' : groupCoverOf(field, previous);
+  final songs = songsNotifier.value;
+  updateGroupData(
+    edits: edits,
+    covers: covers,
+    songs: songs,
+    field: field,
+    name: name,
+    previous: previous,
+    delete: delete,
+    movePaths: movePaths,
+  );
+  await _commitEdits(edits);
+  _savedGroups = storedGroups(edits);
+  groupCoversNotifier.value = covers;
+  songsNotifier.value = [
+    for (final song in songs)
+      _applyGroupEdit(song, edits[song['path']], field, covers),
+  ];
+  if (delete) await _deleteCoverIfUnused(oldPhoto);
+}
+
+Map<String, String> _applyGroupEdit(
+  Map<String, String> song,
+  dynamic edit,
+  String field,
+  Map<String, String> covers,
+) {
+  if (edit is! Map || edit[field] is! String) return song;
+  final value = edit[field] as String;
+  return {
+    ...song,
+    field: value,
+    if (field == 'album')
+      'albumCover': covers[groupCoverKey('album', value)] ?? '',
+  };
+}
+
+Future<void> _saveGroupCovers(Map<String, String> covers) async {
+  final edits = await _readEdits();
+  edits[groupArtKey] = covers;
+  await _commitEdits(edits);
+  groupCoversNotifier.value = covers;
+}
+
 // ===== UPDATE SONG INFO =====
 // Saves a new title / artist / album for one song.
 // Only the differences are kept, so "reset" just means saving the original.
@@ -193,7 +269,7 @@ Future<void> saveSongInfo(
   bool refresh = true,
 }) async {
   final path = song['path']!;
-  final edits = await _readJson('edits.json');
+  final edits = await _readEdits();
 
   final entry = <String, String>{};
   if (title.trim().isNotEmpty && title.trim() != song['origTitle']) {
@@ -211,7 +287,7 @@ Future<void> saveSongInfo(
   } else {
     edits[path] = entry;
   }
-  await _writeJson('edits.json', edits);
+  await _commitEdits(edits);
   if (refresh) await refreshSongs();
 }
 
@@ -307,7 +383,7 @@ Future<void> removeSongCovers(
 }
 
 // ===== ALBUM AND ARTIST COVER PHOTOS =====
-// Stored in MusicVault/groupcovers.json.
+// Read legacy groupcovers.json until the first group or cover edit.
 // They are separate from the song pictures, for example:
 //   {"album:the kill": "/path/cover_1.jpg", "artist:muse": "/path/cover_2.jpg"}
 final ValueNotifier<Map<String, String>> groupCoversNotifier = ValueNotifier(
@@ -323,7 +399,11 @@ String groupCoverOf(String type, String name) =>
     groupCoversNotifier.value[groupCoverKey(type, name)] ?? '';
 
 Future<Map<String, String>> loadGroupCovers() async {
-  final raw = await _readJson('groupcovers.json');
+  final edits = await _readJson('edits.json');
+  _savedGroups = storedGroups(edits);
+  final raw = edits[groupArtKey] is Map
+      ? Map<String, dynamic>.from(edits[groupArtKey])
+      : await _readJson('groupcovers.json');
   final result = <String, String>{};
   raw.forEach((key, value) {
     if (value is String && value.isNotEmpty && File(value).existsSync()) {
@@ -352,8 +432,7 @@ Future<void> setGroupCover(String type, String name, File picked) async {
   final key = groupCoverKey(type, name);
   final old = covers[key] ?? '';
   covers[key] = stored;
-  groupCoversNotifier.value = covers;
-  await _writeJson('groupcovers.json', covers);
+  await _saveGroupCovers(covers);
   if (type == 'album') _applyAlbumCovers();
   await _deleteCoverIfUnused(old);
 }
@@ -361,8 +440,7 @@ Future<void> setGroupCover(String type, String name, File picked) async {
 Future<void> removeGroupCover(String type, String name) async {
   final covers = Map<String, String>.of(groupCoversNotifier.value);
   final old = covers.remove(groupCoverKey(type, name)) ?? '';
-  groupCoversNotifier.value = covers;
-  await _writeJson('groupcovers.json', covers);
+  await _saveGroupCovers(covers);
   if (type == 'album') _applyAlbumCovers();
   await _deleteCoverIfUnused(old);
 }

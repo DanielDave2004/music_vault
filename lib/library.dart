@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:music_vault/groups.dart';
 import 'package:flutter/material.dart';
 import 'package:music_vault/audio.dart';
 import 'package:music_vault/messages.dart';
@@ -20,7 +21,9 @@ class SongGroup {
 // Upper / lower case does not matter. Because the edited names are used,
 // renaming a song's album moves it to another group.
 List<SongGroup> groupSongs(List<Map<String, String>> songs, String field) {
-  final groups = <String, SongGroup>{};
+  final groups = <String, SongGroup>{
+    for (final name in savedGroupNames(field)) groupKey(name): SongGroup(name),
+  };
   for (final s in songs) {
     final name = (s[field] ?? '').trim();
     final key = name.toLowerCase();
@@ -108,7 +111,50 @@ class _Row extends StatelessWidget {
 // =====================================================================
 //  ALBUMS / ARTISTS TAB
 // =====================================================================
+Future<bool> _editGroup(
+  BuildContext context,
+  String field, {
+  String? previous,
+  bool delete = false,
+}) async {
+  final label = field == 'album' ? 'Album' : 'Artist';
+  final creating = previous == null;
+  String? name;
+  if (delete) {
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Delete $label?',
+      message:
+          'Remove “$previous” and its custom photo? Songs stay on your phone and move to ${unknownGroup(field)} in Music Vault.',
+      confirmText: 'Delete',
+      icon: Icons.delete_outline,
+    );
+    if (!ok) return false;
+    name = previous;
+  } else {
+    name = await showTextInputDialog(
+      context,
+      title: creating ? 'New $label' : 'Rename $label',
+      hint: '$label Name',
+      initial: previous ?? '',
+      confirmText: creating ? 'Create' : 'Rename',
+    );
+  }
+  if (name == null || !context.mounted) return false;
+  try {
+    await saveLibraryGroup(field, name, previous: previous, delete: delete);
+  } on FormatException catch (e) {
+    pageMessages.show(e.message);
+    return false;
+  } catch (_) {
+    pageMessages.show('Could not save the $field.');
+    return false;
+  }
+  return true;
+}
+
 class GroupsTab extends StatelessWidget {
+  final VoidCallback onChanged;
   final bool albums; // true = albums, false = artists
   final String query;
   final Future<void> Function() onRefresh;
@@ -116,9 +162,117 @@ class GroupsTab extends StatelessWidget {
   const GroupsTab({
     super.key,
     required this.albums,
+    required this.onChanged,
     required this.query,
     required this.onRefresh,
   });
+
+  String get field => albums ? 'album' : 'artist';
+  String get label => albums ? 'Album' : 'Artist';
+
+  Future<void> _action(
+    BuildContext context,
+    List<SongGroup> groups,
+    String action,
+  ) async {
+    String? previous;
+    if (action != 'New') {
+      final candidates = groups
+          .where(
+            (g) =>
+                action != 'Delete' ||
+                groupKey(g.name) != groupKey(unknownGroup(field)),
+          )
+          .toList();
+      if (candidates.isEmpty) {
+        pageMessages.show('No matching groups to ${action.toLowerCase()}.');
+        return;
+      }
+      previous = await showModalBottomSheet<String>(
+        context: context,
+        showDragHandle: true,
+        useSafeArea: true,
+        builder: (sheet) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '$action $label',
+                style: Theme.of(sheet).textTheme.titleMedium,
+              ),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: candidates.length,
+                  itemBuilder: (_, i) {
+                    final group = candidates[i];
+                    return ListTile(
+                      leading: Icon(
+                        albums ? Icons.album_outlined : Icons.person_outline,
+                      ),
+                      title: Text(group.name),
+                      subtitle: Text(_songsText(group.songs.length)),
+                      onTap: () => Navigator.pop(sheet, group.name),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (previous == null || !context.mounted) return;
+    }
+    final saved = await _editGroup(
+      context,
+      field,
+      previous: previous,
+      delete: action == 'Delete',
+    );
+    if (saved && context.mounted) {
+      onChanged();
+      pageMessages.show(
+        '$label ${action == "New"
+            ? "created"
+            : action == "Delete"
+            ? "deleted"
+            : "renamed"}',
+      );
+    }
+  }
+
+  Widget _actions(BuildContext context, List<SongGroup> groups) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 20, right: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              'All ${label}s',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+          ),
+          TextButton.icon(
+            onPressed: () => _action(context, groups, 'New'),
+            icon: const Icon(Icons.add, size: 20),
+            label: Text('New $label'),
+          ),
+          PopupMenuButton<String>(
+            tooltip: 'Manage ${label}s',
+            onSelected: (action) => _action(context, groups, action),
+            itemBuilder: (_) => [
+              for (final action in ['Rename', 'Delete'])
+                PopupMenuItem(
+                  value: action,
+                  enabled: groups.isNotEmpty,
+                  child: Text('$action $label'),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 
   void _open(BuildContext context, SongGroup group) {
     Navigator.push(
@@ -154,20 +308,23 @@ class GroupsTab extends StatelessWidget {
         if (groups.isEmpty) {
           content = EmptyState(
             icon: albums ? Icons.album_outlined : Icons.person_outline,
-            title: songs.isEmpty ? 'No music yet' : 'No results',
-            message: songs.isEmpty
-                ? 'Add MP3 files to your phone, then pull down to scan again.'
+            title: query.isEmpty ? 'No ${label}s Yet' : 'No Results',
+            message: query.isEmpty
+                ? 'Tap New $label to create one.'
                 : 'Try a different word.',
           );
         } else if (albums) {
           content = GridView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               mainAxisSpacing: 14,
               crossAxisSpacing: 14,
-              childAspectRatio: 0.72,
+              mainAxisExtent:
+                  (MediaQuery.sizeOf(context).width - 46) / 2 +
+                  24 +
+                  MediaQuery.textScalerOf(context).scale(40),
             ),
             itemCount: groups.length,
             itemBuilder: (context, index) {
@@ -207,7 +364,14 @@ class GroupsTab extends StatelessWidget {
         }
 
         // pull down = scan the phone again
-        return RefreshIndicator(onRefresh: onRefresh, child: content);
+        return Column(
+          children: [
+            _actions(context, groups),
+            Expanded(
+              child: RefreshIndicator(onRefresh: onRefresh, child: content),
+            ),
+          ],
+        );
       },
     );
   }
@@ -229,7 +393,7 @@ class _AlbumTile extends StatelessWidget {
         .toSet();
     final artist = artists.length == 1
         ? (group.songs.first['artist'] ?? '')
-        : 'Various artists';
+        : 'Various Artists';
 
     return Material(
       color: scheme.surface,
@@ -271,7 +435,9 @@ class _AlbumTile extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 2, 12, 0),
               child: Text(
-                '$artist  ·  ${_songsText(group.songs.length)}',
+                group.songs.isEmpty
+                    ? '0 Songs'
+                    : '$artist  ·  ${_songsText(group.songs.length)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 12.5, color: muted),
@@ -293,8 +459,8 @@ Future<void> renamePlaylistDialog(
 ) async {
   final name = await showTextInputDialog(
     context,
-    title: 'Rename playlist',
-    hint: 'Playlist name',
+    title: 'Rename Playlist',
+    hint: 'Playlist Name',
     initial: playlist.name,
     confirmText: 'Rename',
   );
@@ -308,7 +474,7 @@ Future<bool> deletePlaylistDialog(
 ) async {
   final ok = await showConfirmDialog(
     context,
-    title: 'Delete playlist?',
+    title: 'Delete Playlist?',
     message:
         '"${playlist.name}" will be deleted. Your songs stay on the phone.',
     confirmText: 'Delete',
@@ -335,8 +501,8 @@ class PlaylistsTab extends StatelessWidget {
   Future<void> _newPlaylist(BuildContext context) async {
     final name = await showTextInputDialog(
       context,
-      title: 'New playlist',
-      hint: 'Playlist name',
+      title: 'New Playlist',
+      hint: 'Playlist Name',
       confirmText: 'Create',
     );
     if (name == null || !context.mounted) return;
@@ -357,7 +523,7 @@ class PlaylistsTab extends StatelessWidget {
         if (q.isNotEmpty && playlists.isEmpty) {
           return const EmptyState(
             icon: Icons.search_off,
-            title: 'No results',
+            title: 'No Results',
             message: 'Try a different word.',
           );
         }
@@ -376,7 +542,7 @@ class PlaylistsTab extends StatelessWidget {
                   background: selectedTintOf(context),
                   iconColor: selectedColorOf(context),
                 ),
-                title: 'New playlist',
+                title: 'New Playlist',
                 subtitle: 'Make your own list of songs',
                 onTap: () => _newPlaylist(context),
               ),
@@ -538,6 +704,38 @@ class SongListPage extends StatelessWidget {
     }
   }
 
+  Future<void> _moveSongs(
+    BuildContext context,
+    List<Map<String, String>> songs,
+  ) async {
+    final paths = await Navigator.push<List<String>>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PickSongsPage(
+          exclude: songs.map((song) => song['path']!).toSet(),
+          moving: true,
+        ),
+      ),
+    );
+    if (paths == null || paths.isEmpty || !context.mounted) return;
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Move Songs?',
+      message:
+          'Set the $_coverType of ${_songsText(paths.length)} to “$name”? This replaces their current $_coverType in Music Vault only.',
+      confirmText: 'Move',
+      icon: Icons.drive_file_move_outline,
+    );
+    if (!ok || !context.mounted) return;
+    final page = pageMessages.page;
+    try {
+      await saveLibraryGroup(_coverType, name, movePaths: paths.toSet());
+      pageMessages.show('Moved ${_songsText(paths.length)}', fromPage: page);
+    } catch (_) {
+      pageMessages.show('Could not move songs.', fromPage: page);
+    }
+  }
+
   Widget _header(
     BuildContext context,
     String title,
@@ -630,7 +828,7 @@ class SongListPage extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     IconButton.outlined(
-                      tooltip: 'Shuffle play',
+                      tooltip: 'Shuffle Play',
                       icon: const Icon(Icons.shuffle),
                       onPressed: songs.isEmpty
                           ? null
@@ -682,13 +880,22 @@ class SongListPage extends StatelessWidget {
             ? Icons.star
             : Icons.queue_music;
         final hasMenu = kind != ListKind.favorites;
+        final isGroup = kind == ListKind.album || kind == ListKind.artist;
+        final canMove =
+            isGroup && groupKey(name) != groupKey(unknownGroup(_coverType));
 
         return Scaffold(
           appBar: AppBar(
             actions: [
+              if (canMove)
+                IconButton(
+                  tooltip: 'Move Songs Here',
+                  icon: const Icon(Icons.playlist_add),
+                  onPressed: () => _moveSongs(context, songs),
+                ),
               if (isPlaylist)
                 IconButton(
-                  tooltip: 'Add songs',
+                  tooltip: 'Add Songs',
                   icon: const Icon(Icons.playlist_add),
                   onPressed: () => _addSongs(context, playlist!),
                 ),
@@ -697,7 +904,22 @@ class SongListPage extends StatelessWidget {
                   tooltip: 'More',
                   onSelected: (value) async {
                     if (value == 'cover') {
-                      await _changeCover(context, playlist);
+                      try {
+                        await _changeCover(context, playlist);
+                      } catch (_) {
+                        if (context.mounted)
+                          pageMessages.show(
+                            'Could not update the cover photo.',
+                          );
+                      }
+                    } else if (isGroup) {
+                      final saved = await _editGroup(
+                        context,
+                        _coverType,
+                        previous: name,
+                        delete: value == 'delete',
+                      );
+                      if (saved && context.mounted) Navigator.pop(context);
                     } else if (value == 'rename') {
                       await renamePlaylistDialog(context, playlist!);
                     } else if (value == 'delete') {
@@ -715,11 +937,11 @@ class SongListPage extends StatelessWidget {
                         children: [
                           const Icon(Icons.photo_camera_outlined, size: 20),
                           const SizedBox(width: 12),
-                          const Text('Change cover photo'),
+                          const Text('Change Cover Photo'),
                         ],
                       ),
                     ),
-                    if (isPlaylist)
+                    if (isGroup || isPlaylist)
                       const PopupMenuItem(
                         value: 'rename',
                         child: Row(
@@ -730,6 +952,21 @@ class SongListPage extends StatelessWidget {
                           ],
                         ),
                       ),
+                    if (canMove)
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: Row(
+                          children: [
+                            const Icon(Icons.delete_outline, size: 20),
+                            const SizedBox(width: 12),
+                            Text(
+                              kind == ListKind.album
+                                  ? 'Delete Album'
+                                  : 'Delete Artist',
+                            ),
+                          ],
+                        ),
+                      ),
                     if (isPlaylist)
                       const PopupMenuItem(
                         value: 'delete',
@@ -737,7 +974,7 @@ class SongListPage extends StatelessWidget {
                           children: [
                             Icon(Icons.delete_outline, size: 20),
                             SizedBox(width: 12),
-                            Text('Delete playlist'),
+                            Text('Delete Playlist'),
                           ],
                         ),
                       ),
@@ -755,18 +992,24 @@ class SongListPage extends StatelessWidget {
                     _header(context, title, icon, songs, playlist),
                     EmptyState(
                       icon: icon,
-                      title: isPlaylist ? 'No songs yet' : 'No songs',
+                      title: isPlaylist ? 'No Songs Yet' : 'No Songs',
                       message: isPlaylist
                           ? 'Add songs to this playlist.'
                           : kind == ListKind.favorites
                           ? 'Tap the star on a song to keep it here.'
                           : 'There are no songs here.',
                       scrollable: false,
-                      action: isPlaylist
+                      action: canMove
+                          ? ElevatedButton.icon(
+                              onPressed: () => _moveSongs(context, songs),
+                              icon: const Icon(Icons.playlist_add),
+                              label: const Text('Move Songs Here'),
+                            )
+                          : isPlaylist
                           ? ElevatedButton.icon(
                               onPressed: () => _addSongs(context, playlist!),
                               icon: const Icon(Icons.add),
-                              label: const Text('Add songs'),
+                              label: const Text('Add Songs'),
                             )
                           : null,
                     ),
@@ -802,7 +1045,12 @@ class SongListPage extends StatelessWidget {
 class PickSongsPage extends StatefulWidget {
   final Set<String> exclude; // songs already in the playlist
 
-  const PickSongsPage({super.key, this.exclude = const {}});
+  final bool moving;
+  const PickSongsPage({
+    super.key,
+    this.moving = false,
+    this.exclude = const {},
+  });
 
   @override
   State<PickSongsPage> createState() => _PickSongsPageState();
@@ -840,7 +1088,9 @@ class _PickSongsPageState extends State<PickSongsPage> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          _selected.isEmpty ? 'Add songs' : '${_selected.length} selected',
+          _selected.isEmpty
+              ? (widget.moving ? 'Move Songs' : 'Add Songs')
+              : '${_selected.length} selected',
         ),
         actions: [
           Padding(
@@ -850,7 +1100,7 @@ class _PickSongsPageState extends State<PickSongsPage> {
                   ? null
                   : () => Navigator.pop(context, _selected.toList()),
               icon: const Icon(Icons.check, size: 20),
-              label: const Text('Add'),
+              label: Text(widget.moving ? 'Next' : 'Add'),
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size(0, 40),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -866,7 +1116,7 @@ class _PickSongsPageState extends State<PickSongsPage> {
             child: TextField(
               onChanged: (value) => setState(() => _query = value.trim()),
               decoration: InputDecoration(
-                hintText: 'Search songs',
+                hintText: 'Search Songs',
                 prefixIcon: const Icon(Icons.search),
                 contentPadding: const EdgeInsets.symmetric(vertical: 14),
                 border: pill(borderColorOf(context), 1),
@@ -877,10 +1127,12 @@ class _PickSongsPageState extends State<PickSongsPage> {
           ),
           Expanded(
             child: songs.isEmpty
-                ? const EmptyState(
+                ? EmptyState(
                     icon: Icons.search_off,
-                    title: 'No songs to add',
-                    message: 'Every song is already in this playlist.',
+                    title: 'No Songs Found',
+                    message: q.isNotEmpty
+                        ? 'Try another search.'
+                        : 'There are no other songs available.',
                     scrollable: false,
                   )
                 : ListView.builder(

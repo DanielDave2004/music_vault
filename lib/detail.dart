@@ -84,7 +84,7 @@ class _NowPlayingState extends State<NowPlaying> {
           builder: (context, snapshot) {
             final on = snapshot.data ?? false;
             return IconButton(
-              tooltip: on ? 'Shuffle on' : 'Shuffle off',
+              tooltip: on ? 'Shuffle On' : 'Shuffle Off',
               iconSize: 26,
               icon: Icon(Icons.shuffle, color: on ? scheme.secondary : muted),
               onPressed: toggleShuffle,
@@ -110,10 +110,10 @@ class _NowPlayingState extends State<NowPlaying> {
             final mode = snapshot.data ?? LoopMode.off;
             return IconButton(
               tooltip: mode == LoopMode.off
-                  ? 'Repeat off'
+                  ? 'Repeat Off'
                   : mode == LoopMode.all
-                  ? 'Repeat all'
-                  : 'Repeat one',
+                  ? 'Repeat All'
+                  : 'Repeat One',
               iconSize: 26,
               icon: Icon(
                 mode == LoopMode.one ? Icons.repeat_one : Icons.repeat,
@@ -139,7 +139,7 @@ class _NowPlayingState extends State<NowPlaying> {
           return Scaffold(
             appBar: AppBar(),
             body: Center(
-              child: Text('Nothing is playing', style: TextStyle(color: muted)),
+              child: Text('Nothing Is Playing', style: TextStyle(color: muted)),
             ),
           );
         }
@@ -153,7 +153,7 @@ class _NowPlayingState extends State<NowPlaying> {
               icon: const Icon(Icons.keyboard_arrow_down, size: 32),
               onPressed: () => Navigator.pop(context),
             ),
-            title: const Text('Now playing'),
+            title: const Text('Now Playing'),
             actions: [
               // ===== FAVORITE =====
               ValueListenableBuilder<Set<String>>(
@@ -161,7 +161,7 @@ class _NowPlayingState extends State<NowPlaying> {
                 builder: (context, favorites, _) {
                   final isFavorite = favorites.contains(path);
                   return IconButton(
-                    tooltip: isFavorite ? 'Remove from favorites' : 'Favorite',
+                    tooltip: isFavorite ? 'Remove from Favorites' : 'Favorite',
                     icon: Icon(
                       isFavorite ? Icons.star : Icons.star_border,
                       color: isFavorite ? scheme.secondary : null,
@@ -192,7 +192,7 @@ class _NowPlayingState extends State<NowPlaying> {
                       children: [
                         Icon(Icons.edit_outlined, size: 20),
                         SizedBox(width: 12),
-                        Text('Edit info'),
+                        Text('Edit Info'),
                       ],
                     ),
                   ),
@@ -202,7 +202,7 @@ class _NowPlayingState extends State<NowPlaying> {
                       children: [
                         Icon(Icons.playlist_add, size: 20),
                         SizedBox(width: 12),
-                        Text('Add to playlist'),
+                        Text('Add to Playlist'),
                       ],
                     ),
                   ),
