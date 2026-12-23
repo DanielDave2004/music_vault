@@ -96,10 +96,10 @@ class _MainState extends State<myHomePage> {
   int _tab = tabNotifier.value;
 
   static const List<String> _searchHints = [
-    'Search Songs, Artists, Albums',
-    'Search Albums',
-    'Search Artists',
-    'Search Playlists',
+    'Search songs, artists, albums',
+    'Search albums',
+    'Search artists',
+    'Search playlists',
   ];
 
   @override
@@ -288,13 +288,13 @@ class _MainState extends State<myHomePage> {
     }
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 10, 16, _tab <= 2 ? 0 : 8),
+      padding: EdgeInsets.fromLTRB(16, 10, 16, _tab <= 3 ? 0 : 8),
       child: TextField(
         controller: _searchController,
         textInputAction: TextInputAction.search,
         onChanged: (value) => setState(() => _query = value.trim()),
         decoration: InputDecoration(
-          hintText: _favoritesOnly ? 'Search Favorites' : _searchHints[_tab],
+          hintText: _favoritesOnly ? 'Search favorites' : _searchHints[_tab],
           prefixIcon: const Icon(Icons.search),
           suffixIcon: _query.isEmpty
               ? null
@@ -363,7 +363,7 @@ class _MainState extends State<myHomePage> {
           onRefresh: _refresh,
         );
       default:
-        return PlaylistsTab(query: _query);
+        return PlaylistsTab(query: _query, onChanged: _clearGroupSearch);
     }
   }
 
