@@ -155,7 +155,7 @@ class _MainState extends State<myHomePage> {
     await _startUp();
     if (!mounted) return;
     pageMessages.show(
-      '${songsNotifier.value.length} songs found',
+      '${songsNotifier.value.length} ${songsNotifier.value.length == 1 ? "Song" : "Songs"} Found',
       fromPage: page,
     );
   }

@@ -29,10 +29,7 @@ class PageMessages extends NavigatorObserver {
     _clear();
     messengerKey.currentState?.showSnackBar(
       SnackBar(
-        padding: EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: action == null ? 19 : 6,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 19),
         duration: duration,
         content: Text(text),
         action: action,

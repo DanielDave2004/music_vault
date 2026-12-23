@@ -133,7 +133,7 @@ class _EditSongState extends State<EditSong> {
 
     if (!mounted) return;
     Navigator.pop(context, true);
-    pageMessages.show('Song updated');
+    pageMessages.show('Song Updated');
   }
 
   // ===== CANCEL =====

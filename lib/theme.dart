@@ -188,7 +188,7 @@ ThemeData buildTheme(Brightness brightness) {
       insetPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       elevation: 0,
-      actionTextColor: dark ? Colors.white : const Color(0xFF90CAFF),
+      actionTextColor: dark ? Colors.white : _blue,
       backgroundColor: dark ? _blue : c.text,
       contentTextStyle: TextStyle(
         color: dark ? Colors.white : c.background,

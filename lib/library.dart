@@ -305,7 +305,7 @@ class GroupsTab extends StatelessWidget {
             _LibraryHeader(label, () async {
               if (await _editGroup(context, field) && context.mounted) {
                 onChanged();
-                pageMessages.show('$label created');
+                pageMessages.show('$label Created');
               }
             }),
             Expanded(
@@ -596,14 +596,14 @@ mixin _CollectionActions {
       } else {
         await setGroupCover(_coverType, name, file);
       }
-      pageMessages.show('Cover photo updated', fromPage: page);
+      pageMessages.show('Cover Photo Updated', fromPage: page);
     } else {
       if (playlist != null) {
         await removePlaylistCover(playlist.id);
       } else {
         await removeGroupCover(_coverType, name);
       }
-      pageMessages.show('Cover photo removed', fromPage: page);
+      pageMessages.show('Cover Photo Removed', fromPage: page);
     }
   }
 
@@ -645,7 +645,10 @@ mixin _CollectionActions {
     final page = pageMessages.page;
     try {
       await saveLibraryGroup(_coverType, name, movePaths: paths.toSet());
-      pageMessages.show('Moved ${_songsText(paths.length)}', fromPage: page);
+      pageMessages.show(
+        'Moved ${paths.length} ${paths.length == 1 ? "Song" : "Songs"}',
+        fromPage: page,
+      );
     } catch (_) {
       pageMessages.show('Could not move songs.', fromPage: page);
     }
@@ -695,7 +698,7 @@ class _CollectionMenu extends StatelessWidget with _CollectionActions {
           previous: name,
           delete: deleting,
         )) {
-          pageMessages.show('$label ${deleting ? "deleted" : "renamed"}');
+          pageMessages.show('$label ${deleting ? "Deleted" : "Renamed"}');
         }
     }
   }
