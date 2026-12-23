@@ -4,6 +4,7 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'package:music_vault/audio.dart';
 import 'package:music_vault/library.dart';
 import 'package:music_vault/settings.dart';
+import 'package:music_vault/messages.dart';
 import 'package:music_vault/storage.dart';
 import 'package:music_vault/theme.dart';
 import 'package:music_vault/widgets.dart';
@@ -58,6 +59,7 @@ class MainApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           title: 'Music Vault',
           scaffoldMessengerKey: messengerKey,
+          navigatorObservers: [pageMessages],
           theme: buildTheme(Brightness.light),
           darkTheme: buildTheme(Brightness.dark),
           themeMode: mode,
@@ -87,6 +89,7 @@ class _MainState extends State<myHomePage> {
   bool _loading = true;
   bool _hasPermission = true;
   bool _askedNotifications = false;
+  bool _favoritesOnly = false;
   SongSort _sort = SongSort.recent;
   // 0 = Songs, 1 = Albums, 2 = Artists, 3 = Playlists, 4 = Settings
   // (kept in tabNotifier, so the album / artist pages can change it too)
@@ -147,11 +150,13 @@ class _MainState extends State<myHomePage> {
   }
 
   Future<void> _rescan() async {
+    final page = pageMessages.page;
     setState(() => _loading = true);
     await _startUp();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${songsNotifier.value.length} songs found')),
+    pageMessages.show(
+      '${songsNotifier.value.length} songs found',
+      fromPage: page,
     );
   }
 
@@ -201,9 +206,11 @@ class _MainState extends State<myHomePage> {
   // a tab was chosen (here, in the drawer, or on an album / artist page)
   void _onTabChanged() {
     if (!mounted || _tab == tabNotifier.value) return;
+    pageMessages.changePage();
     _searchController.clear();
     setState(() {
       _tab = tabNotifier.value;
+      _favoritesOnly = false;
       _query = '';
     });
   }
@@ -271,7 +278,7 @@ class _MainState extends State<myHomePage> {
         textInputAction: TextInputAction.search,
         onChanged: (value) => setState(() => _query = value.trim()),
         decoration: InputDecoration(
-          hintText: _searchHints[_tab],
+          hintText: _favoritesOnly ? 'Search favorites' : _searchHints[_tab],
           prefixIcon: const Icon(Icons.search),
           suffixIcon: _query.isEmpty
               ? null
@@ -331,13 +338,25 @@ class _MainState extends State<myHomePage> {
 
   // ===== SONGS TAB =====
   Widget _buildSongsTab(BuildContext context) {
-    return ValueListenableBuilder<List<Map<String, String>>>(
-      valueListenable: songsNotifier,
-      builder: (context, songs, _) {
-        final visible = _visibleSongs(songs);
+    return ListenableBuilder(
+      listenable: Listenable.merge([songsNotifier, favoritesNotifier]),
+      builder: (context, _) {
+        final songs = songsNotifier.value;
+        final favorites = favoritesNotifier.value;
+        final source = _favoritesOnly
+            ? songs.where((song) => favorites.contains(song['path'])).toList()
+            : songs;
+        final visible = _visibleSongs(source);
 
         Widget content;
-        if (songs.isEmpty) {
+        if (_favoritesOnly && source.isEmpty) {
+          content = const EmptyState(
+            icon: Icons.star_outline,
+            title: 'No Favorites Yet',
+            message:
+                'Switch to All Audio and tap the star beside a song to save it here.',
+          );
+        } else if (songs.isEmpty) {
           content = const EmptyState(
             icon: Icons.library_music_outlined,
             title: 'No MP3 files found',
@@ -352,6 +371,7 @@ class _MainState extends State<myHomePage> {
           );
         } else {
           content = ListView.builder(
+            key: ValueKey(_favoritesOnly),
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             itemCount: visible.length,
@@ -387,12 +407,12 @@ class _MainState extends State<myHomePage> {
       padding: const EdgeInsets.fromLTRB(22, 0, 12, 2),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             child: Text(
-              'All Audio',
+              _favoritesOnly ? 'Favorites' : 'All Audio',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
             ),
           ),
           Text(
@@ -402,17 +422,28 @@ class _MainState extends State<myHomePage> {
           PopupMenuButton<SongSort>(
             tooltip: 'Sort Audio',
             icon: const Icon(Icons.sort),
-            position: PopupMenuPosition.under,
             initialValue: _sort,
             onSelected: (value) => setState(() => _sort = value),
             itemBuilder: (_) => [
               for (final entry in labels.entries)
-                CheckedPopupMenuItem<SongSort>(
-                  checked: entry.key == _sort,
+                PopupMenuItem<SongSort>(
                   value: entry.key,
                   child: Text(entry.value),
                 ),
             ],
+          ),
+          IconButton(
+            tooltip: _favoritesOnly ? 'Show All Audio' : 'Show Favorites',
+            isSelected: _favoritesOnly,
+            icon: const Icon(Icons.star_outline),
+            selectedIcon: Icon(
+              Icons.star,
+              color: Theme.of(context).colorScheme.secondary,
+            ),
+            onPressed: () {
+              pageMessages.changePage();
+              setState(() => _favoritesOnly = !_favoritesOnly);
+            },
           ),
         ],
       ),
@@ -574,26 +605,13 @@ class _MainState extends State<myHomePage> {
                         3,
                         count: playlists,
                       ),
-                      ListTile(
-                        leading: const Icon(Icons.star_outline),
-                        title: const Text(
-                          'Favorites',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        trailing: Text(
-                          '$favorites',
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        onTap: () {
-                          Navigator.pop(context);
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  const SongListPage(kind: ListKind.favorites),
-                            ),
-                          );
-                        },
+                      _drawerItem(
+                        context,
+                        const Icon(Icons.star_outline),
+                        'Favorites',
+                        0,
+                        count: favorites,
+                        favoritesOnly: true,
                       ),
                       Divider(height: 16, color: border),
                       section('Management'),
@@ -661,12 +679,13 @@ class _MainState extends State<myHomePage> {
     String label,
     int index, {
     int? count,
+    bool favoritesOnly = false,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: ListTile(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        selected: _tab == index,
+        selected: _tab == index && _favoritesOnly == favoritesOnly,
         selectedTileColor: selectedTintOf(context),
         selectedColor: selectedColorOf(context),
         leading: icon,
@@ -680,6 +699,14 @@ class _MainState extends State<myHomePage> {
         onTap: () {
           Navigator.pop(context); // close the drawer
           _goTo(index);
+          if (index == 0) {
+            pageMessages.changePage();
+            _searchController.clear();
+            setState(() {
+              _query = '';
+              _favoritesOnly = favoritesOnly;
+            });
+          }
         },
       ),
     );

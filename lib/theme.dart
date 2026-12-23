@@ -184,9 +184,17 @@ ThemeData buildTheme(Brightness brightness) {
       surfaceTintColor: Colors.transparent,
     ),
     snackBarTheme: SnackBarThemeData(
-      behavior: SnackBarBehavior.fixed,
+      behavior: SnackBarBehavior.floating,
+      insetPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      elevation: 0,
+      actionTextColor: dark ? Colors.white : const Color(0xFF90CAFF),
       backgroundColor: dark ? _blue : c.text,
-      contentTextStyle: TextStyle(color: dark ? Colors.white : c.background),
+      contentTextStyle: TextStyle(
+        color: dark ? Colors.white : c.background,
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+      ),
     ),
   );
 }

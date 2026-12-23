@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:music_vault/messages.dart';
 import 'package:music_vault/storage.dart';
 import 'package:music_vault/theme.dart';
 import 'package:music_vault/widgets.dart';
@@ -104,9 +105,7 @@ class _EditSongState extends State<EditSong> {
   Future<void> _save() async {
     final title = _titleController.text.trim();
     if (title.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('The song name cannot be empty')),
-      );
+      pageMessages.show('The song name cannot be empty');
       return;
     }
 
@@ -115,7 +114,6 @@ class _EditSongState extends State<EditSong> {
       return;
     }
 
-    final messenger = ScaffoldMessenger.of(context);
     final path = widget.song['path']!;
     setState(() => _saving = true);
 
@@ -135,7 +133,7 @@ class _EditSongState extends State<EditSong> {
 
     if (!mounted) return;
     Navigator.pop(context, true);
-    messenger.showSnackBar(const SnackBar(content: Text('Song updated')));
+    pageMessages.show('Song updated');
   }
 
   // ===== CANCEL =====

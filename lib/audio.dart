@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'package:music_vault/messages.dart';
 import 'package:music_vault/storage.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -13,10 +14,6 @@ final AudioPlayer audioPlayer = AudioPlayer();
 
 // the song that is playing now (null = nothing yet)
 final ValueNotifier<Map<String, String>?> currentSong = ValueNotifier(null);
-
-// lets this file show a message (snackbar) without a BuildContext
-final GlobalKey<ScaffoldMessengerState> messengerKey =
-    GlobalKey<ScaffoldMessengerState>();
 
 // filled in for the "Playback diagnostics" screen (Settings)
 String? backgroundInitError; // problem while starting the background service
@@ -131,22 +128,19 @@ bool _hintShown = false;
 
 Future<void> _notificationHint() async {
   if (_hintShown) return;
-  if (await hasNotificationPermission()) return;
+  final page = pageMessages.page;
+  if (await hasNotificationPermission() || page != pageMessages.page) return;
   _hintShown = true;
 
-  messengerKey.currentState?.showSnackBar(
-    SnackBar(
-      duration: const Duration(seconds: 8),
-      content: const Text(
-        'Notifications are off, so the playing song is hidden.',
-      ),
-      action: SnackBarAction(
-        label: 'Allow',
-        onPressed: () async {
-          final granted = await requestNotificationPermission();
-          if (!granted) await openSystemSettings();
-        },
-      ),
+  pageMessages.show(
+    'Notifications are off, so the playing song is hidden.',
+    duration: const Duration(seconds: 8),
+    action: SnackBarAction(
+      label: 'Allow',
+      onPressed: () async {
+        final granted = await requestNotificationPermission();
+        if (!granted) await openSystemSettings();
+      },
     ),
   );
 }

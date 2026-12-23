@@ -4,6 +4,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:music_vault/audio.dart';
 import 'package:music_vault/detail.dart';
 import 'package:music_vault/edit.dart';
+import 'package:music_vault/messages.dart';
 import 'package:music_vault/storage.dart';
 import 'package:music_vault/theme.dart';
 import 'package:on_audio_query/on_audio_query.dart';
@@ -751,7 +752,7 @@ Future<void> showAddToPlaylistSheet(
   BuildContext context,
   List<String> paths,
 ) async {
-  final messenger = ScaffoldMessenger.of(context);
+  final page = pageMessages.page;
 
   await showModalBottomSheet<void>(
     context: context,
@@ -794,8 +795,9 @@ Future<void> showAddToPlaylistSheet(
                     if (name == null) return;
                     final created = await createPlaylist(name, songs: paths);
                     if (sheetContext.mounted) Navigator.pop(sheetContext);
-                    messenger.showSnackBar(
-                      SnackBar(content: Text('Added to "${created.name}"')),
+                    pageMessages.show(
+                      'Added to "${created.name}"',
+                      fromPage: page,
                     );
                   },
                 ),
@@ -821,9 +823,7 @@ Future<void> showAddToPlaylistSheet(
                     onTap: () async {
                       await addToPlaylist(p.id, paths);
                       if (sheetContext.mounted) Navigator.pop(sheetContext);
-                      messenger.showSnackBar(
-                        SnackBar(content: Text('Added to "${p.name}"')),
-                      );
+                      pageMessages.show('Added to "${p.name}"', fromPage: page);
                     },
                   ),
               ],

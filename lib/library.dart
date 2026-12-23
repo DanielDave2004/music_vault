@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:music_vault/audio.dart';
+import 'package:music_vault/messages.dart';
 import 'package:music_vault/storage.dart';
 import 'package:music_vault/theme.dart';
 import 'package:music_vault/widgets.dart';
@@ -286,7 +287,7 @@ class _AlbumTile extends StatelessWidget {
 }
 
 // =====================================================================
-//  PLAYLISTS TAB  (Favorites first, then your own playlists)
+//  PLAYLISTS TAB
 // =====================================================================
 Future<void> renamePlaylistDialog(
   BuildContext context,
@@ -349,22 +350,13 @@ class PlaylistsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([
-        playlistsNotifier,
-        favoritesNotifier,
-        songsNotifier,
-      ]),
+      listenable: Listenable.merge([playlistsNotifier, songsNotifier]),
       builder: (context, _) {
         final q = query.toLowerCase();
         final playlists = playlistsNotifier.value
             .where((p) => q.isEmpty || p.name.toLowerCase().contains(q))
             .toList();
-        final favoriteCount = songsNotifier.value
-            .where((s) => favoritesNotifier.value.contains(s['path']))
-            .length;
-        final showFavorites = q.isEmpty || 'favorites'.contains(q);
-
-        if (q.isNotEmpty && playlists.isEmpty && !showFavorites) {
+        if (q.isNotEmpty && playlists.isEmpty) {
           return const EmptyState(
             icon: Icons.search_off,
             title: 'No results',
@@ -389,26 +381,6 @@ class PlaylistsTab extends StatelessWidget {
                 title: 'New playlist',
                 subtitle: 'Make your own list of songs',
                 onTap: () => _newPlaylist(context),
-              ),
-            if (showFavorites)
-              _Row(
-                leading: const ImagePlaceholder(
-                  width: 56,
-                  height: 56,
-                  radius: 14,
-                  icon: Icons.star,
-                  iconSize: 30,
-                ),
-                title: 'Favorites',
-                subtitle: _songsText(favoriteCount),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) =>
-                        const SongListPage(kind: ListKind.favorites),
-                  ),
-                ),
               ),
             for (final p in playlists)
               _Row(
@@ -529,7 +501,7 @@ class SongListPage extends StatelessWidget {
       : '';
 
   Future<void> _changeCover(BuildContext context, Playlist? playlist) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final page = pageMessages.page;
     final hasCover = playlist != null
         ? playlist.cover.isNotEmpty
         : _groupCover.isNotEmpty;
@@ -545,18 +517,14 @@ class SongListPage extends StatelessWidget {
       } else {
         await setGroupCover(_coverType, name, file);
       }
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Cover photo updated')),
-      );
+      pageMessages.show('Cover photo updated', fromPage: page);
     } else {
       if (playlist != null) {
         await removePlaylistCover(playlist.id);
       } else {
         await removeGroupCover(_coverType, name);
       }
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Cover photo removed')),
-      );
+      pageMessages.show('Cover photo removed', fromPage: page);
     }
   }
 
