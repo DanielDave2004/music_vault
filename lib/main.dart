@@ -215,6 +215,21 @@ class _MainState extends State<myHomePage> {
     });
   }
 
+  final _selectedDrawerRow = GlobalKey();
+
+  void _revealDrawerSelection(bool open) {
+    if (!open) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _scaffoldKey.currentState?.isDrawerOpen != true) return;
+      final row = _selectedDrawerRow.currentContext;
+      if (row == null) return;
+      row.findRenderObject()?.showOnScreen(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
   void _openDrawer() {
     _scaffoldKey.currentState?.openDrawer();
   }
@@ -224,6 +239,7 @@ class _MainState extends State<myHomePage> {
     return Scaffold(
       key: _scaffoldKey,
       drawer: _buildDrawer(context),
+      onDrawerChanged: _revealDrawerSelection,
 
       appBar: AppBar(
         leading: IconButton(
@@ -510,159 +526,157 @@ class _MainState extends State<myHomePage> {
             final albumCount = groupSongs(songs, 'album').length;
             final artistCount = groupSongs(songs, 'artist').length;
 
-            return CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(12, 14, 12, 8),
-                  sliver: SliverList.list(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: Row(
-                          children: [
-                            const ImagePlaceholder(
-                              width: 48,
-                              height: 48,
-                              radius: 14,
-                              iconSize: 32,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    'Music Vault',
-                                    style: TextStyle(
-                                      fontSize: 21,
-                                      fontWeight: FontWeight.w800,
-                                    ),
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(12, 14, 12, 8),
+                    clipBehavior: Clip.hardEdge,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: Row(
+                              children: [
+                                const ImagePlaceholder(
+                                  width: 48,
+                                  height: 48,
+                                  radius: 14,
+                                  iconSize: 32,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'Music Vault',
+                                        style: TextStyle(
+                                          fontSize: 21,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      Text(
+                                        'Your Music Library',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: muted,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  Text(
-                                    'Your Music Library',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: muted,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Close menu',
+                                  icon: const Icon(Icons.close),
+                                  onPressed: () => Navigator.pop(context),
+                                ),
+                              ],
                             ),
-                            IconButton(
-                              tooltip: 'Close menu',
-                              icon: const Icon(Icons.close),
-                              onPressed: () => Navigator.pop(context),
+                          ),
+                          Container(
+                            margin: const EdgeInsets.fromLTRB(4, 16, 4, 18),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                              horizontal: 4,
                             ),
-                          ],
-                        ),
+                            decoration: BoxDecoration(
+                              color: scheme.surface,
+                              border: Border.all(color: border),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              children: [
+                                statistic('Songs', songs.length),
+                                statistic('Favorites', favorites),
+                                statistic('Playlists', playlists),
+                              ],
+                            ),
+                          ),
+                          Divider(height: 1, color: border),
+                          section('Library'),
+                          _drawerItem(
+                            context,
+                            const Icon(Icons.music_note_outlined),
+                            'Songs',
+                            0,
+                            count: songs.length,
+                          ),
+                          _drawerItem(
+                            context,
+                            const Icon(Icons.album_outlined),
+                            'Albums',
+                            1,
+                            count: albumCount,
+                          ),
+                          _drawerItem(
+                            context,
+                            const Icon(Icons.person_outline),
+                            'Artists',
+                            2,
+                            count: artistCount,
+                          ),
+                          _drawerItem(
+                            context,
+                            const Icon(Icons.queue_music_outlined),
+                            'Playlists',
+                            3,
+                            count: playlists,
+                          ),
+                          _drawerItem(
+                            context,
+                            const Icon(Icons.star_outline),
+                            'Favorites',
+                            0,
+                            count: favorites,
+                            favoritesOnly: true,
+                          ),
+                          Divider(height: 16, color: border),
+                          section('Management'),
+                          ListTile(
+                            leading: const Icon(Icons.refresh),
+                            title: const Text('Rescan Music'),
+                            onTap: () {
+                              Navigator.pop(context);
+                              _rescan();
+                            },
+                          ),
+                          _drawerItem(
+                            context,
+                            const Icon(Icons.settings_outlined),
+                            'Settings',
+                            4,
+                          ),
+                        ],
                       ),
-                      Container(
-                        margin: const EdgeInsets.fromLTRB(4, 16, 4, 18),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 12,
-                          horizontal: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: scheme.surface,
-                          border: Border.all(color: border),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            statistic('Songs', songs.length),
-                            statistic('Favorites', favorites),
-                            statistic('Playlists', playlists),
-                          ],
-                        ),
-                      ),
-                      Divider(height: 1, color: border),
-                      section('Library'),
-                      _drawerItem(
-                        context,
-                        const Icon(Icons.music_note_outlined),
-                        'Songs',
-                        0,
-                        count: songs.length,
-                      ),
-                      _drawerItem(
-                        context,
-                        const Icon(Icons.album_outlined),
-                        'Albums',
-                        1,
-                        count: albumCount,
-                      ),
-                      _drawerItem(
-                        context,
-                        const Icon(Icons.person_outline),
-                        'Artists',
-                        2,
-                        count: artistCount,
-                      ),
-                      _drawerItem(
-                        context,
-                        const Icon(Icons.queue_music_outlined),
-                        'Playlists',
-                        3,
-                        count: playlists,
-                      ),
-                      _drawerItem(
-                        context,
-                        const Icon(Icons.star_outline),
-                        'Favorites',
-                        0,
-                        count: favorites,
-                        favoritesOnly: true,
-                      ),
-                      Divider(height: 16, color: border),
-                      section('Management'),
-                      ListTile(
-                        leading: const Icon(Icons.refresh),
-                        title: const Text('Rescan Music'),
-                        onTap: () {
-                          Navigator.pop(context);
-                          _rescan();
-                        },
-                      ),
-                      _drawerItem(
-                        context,
-                        const Icon(Icons.settings_outlined),
-                        'Settings',
-                        4,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Align(
-                    alignment: Alignment.bottomLeft,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Divider(height: 1, color: border),
-                        Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Music Vault · Version 1.0.0',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Designed for offline listening.',
-                                style: TextStyle(fontSize: 12, color: muted),
-                              ),
-                            ],
-                          ),
+                Divider(height: 1, color: border),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Music Vault · Version 1.0.0',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Designed for offline listening.',
+                        style: TextStyle(fontSize: 12, color: muted),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -681,11 +695,13 @@ class _MainState extends State<myHomePage> {
     int? count,
     bool favoritesOnly = false,
   }) {
+    final selected = _tab == index && _favoritesOnly == favoritesOnly;
     return Padding(
+      key: selected ? _selectedDrawerRow : null,
       padding: const EdgeInsets.only(bottom: 4),
       child: ListTile(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        selected: _tab == index && _favoritesOnly == favoritesOnly,
+        selected: selected,
         selectedTileColor: selectedTintOf(context),
         selectedColor: selectedColorOf(context),
         leading: icon,
