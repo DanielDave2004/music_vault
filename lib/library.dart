@@ -70,11 +70,12 @@ class _Row extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
+            padding: const EdgeInsets.all(12),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 leading,
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,16 +85,16 @@ class _Row extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 16.5,
+                          fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 6),
                       Text(
                         subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12.5, color: muted),
+                        style: TextStyle(fontSize: 12, color: muted),
                       ),
                     ],
                   ),
@@ -161,12 +162,14 @@ class _LibraryHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(left: 20, right: 10),
+    padding: const EdgeInsets.fromLTRB(22, 0, 12, 2),
     child: Row(
       children: [
         Expanded(
           child: Text(
             'All ${label}s',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
           ),
         ),
@@ -243,18 +246,18 @@ class GroupsTab extends StatelessWidget {
           content = LayoutBuilder(
             builder: (context, constraints) {
               final scaler = MediaQuery.textScalerOf(context);
-              final width = (constraints.maxWidth - 46) / 2;
+              final width = (constraints.maxWidth - 42) / 2;
               return GridView.builder(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  mainAxisSpacing: 14,
-                  crossAxisSpacing: 14,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
                   mainAxisExtent:
                       width +
-                      max(48.0, scaler.scale(15) * 1.4) +
-                      scaler.scale(12.5) * 2.8 +
+                      max(48.0, scaler.scale(16) * 1.4) +
+                      scaler.scale(12) * 2.8 +
                       12,
                 ),
                 itemCount: groups.length,
@@ -271,7 +274,7 @@ class GroupsTab extends StatelessWidget {
         } else {
           content = ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             itemCount: groups.length,
             itemBuilder: (context, index) {
               final group = groups[index];
@@ -367,7 +370,7 @@ class _AlbumTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: 16,
                       height: 1.3,
                       fontWeight: FontWeight.w700,
                     ),
@@ -386,7 +389,7 @@ class _AlbumTile extends StatelessWidget {
                   line,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12.5, height: 1.3, color: muted),
+                  style: TextStyle(fontSize: 12, height: 1.3, color: muted),
                 ),
               ),
           ],
@@ -482,7 +485,7 @@ class PlaylistsTab extends StatelessWidget {
                           : 'Try a different word.',
                     )
                   : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                       itemCount: playlists.length,
                       itemBuilder: (context, index) {
                         final playlist = playlists[index];
@@ -721,8 +724,9 @@ class _CollectionMenu extends StatelessWidget with _CollectionActions {
     }
 
     return PopupMenuButton<_Action>(
+      padding: EdgeInsets.zero,
       tooltip: '$label options',
-      icon: Icon(Icons.more_vert, color: mutedColorOf(context)),
+      icon: Icon(Icons.more_vert, size: 20, color: mutedColorOf(context)),
       onSelected: (action) => _select(context, action),
       itemBuilder: (_) => [
         item(_Action.rename, Icons.edit_outlined, 'Rename $label'),
