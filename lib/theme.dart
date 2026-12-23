@@ -36,26 +36,26 @@ class VaultColors {
   factory VaultColors.from(Brightness brightness) {
     if (brightness == Brightness.dark) {
       return const VaultColors(
-        background: Color(0xFF141619),
-        surface: Color(0xFF1E2126),
-        border: Color(0xFF333941),
-        muted: Color(0xFFABB4C0),
-        text: Color(0xFFF3F5F8),
+        background: Color(0xFF0C1116),
+        surface: Color(0xFF121B23),
+        border: Color(0xFF202E3C),
+        muted: Color(0xFF90A8C1),
+        text: Color(0xFFDCEBF9),
         strong: Color(0xFF80BCFF),
         soft: Color(0xFF95C8FF),
-        selectedTint: Color(0xFF193453),
+        selectedTint: Color(0xFF16293B),
       );
     }
 
     return const VaultColors(
-      background: Color(0xFFF8F9FB),
+      background: Color(0xFFEAF4FD),
       surface: Colors.white,
-      border: Color(0xFFDFE4EA),
-      muted: Color(0xFF5E6876),
-      text: Color(0xFF19212D),
+      border: Color(0xFFC4D9EE),
+      muted: Color(0xFF3C5C7C),
+      text: Color(0xFF03172A),
       strong: Color(0xFF1266BB),
       soft: Color(0xFF125DAA),
-      selectedTint: Color(0xFFE6F1FF),
+      selectedTint: Color(0xFFCDE5FE),
     );
   }
 }
