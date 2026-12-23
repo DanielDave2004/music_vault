@@ -17,7 +17,7 @@ void main() async {
   // and adds the notification / lock screen controls
   try {
     await JustAudioBackground.init(
-      androidNotificationChannelId: 'com.musicvault.app.channel.audio',
+      androidNotificationChannelId: 'com.musicvault.data.channel.audio',
       androidNotificationChannelName: 'Music Vault playback',
       androidNotificationOngoing: true,
     );

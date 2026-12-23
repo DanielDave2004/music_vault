@@ -17,6 +17,11 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
 
+        <provider
+            android:name="com.musicvault.data.PlaybackArtworkProvider"
+            android:authorities="com.musicvault.data.playbackart"
+            android:exported="false" />
+
         <activity
             android:name="com.ryanheise.audioservice.AudioServiceActivity"
             tools:ignore="Instantiatable"

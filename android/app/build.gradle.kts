@@ -7,7 +7,7 @@ plugins {
 val keyPath = System.getenv("VAULT_KEYSTORE")
 
 android {
-    namespace = "com.musicvault.app"
+    namespace = "com.musicvault.data"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -20,7 +20,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.musicvault.app"
+        applicationId = "com.musicvault.data"
         minSdk = maxOf(23, flutter.minSdkVersion)
         targetSdk = 36
         versionCode = flutter.versionCode

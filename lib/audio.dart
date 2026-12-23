@@ -62,16 +62,18 @@ void _syncQueue() {
   }
 }
 
-// The picture shown in the notification / lock screen:
-// the custom cover photo (a file on the phone), if the song has one.
-// (Pictures inside the mp3 are not used here: a wrong kind of address makes
-// the notification fail to appear, and the notification matters more.)
-Uri? _artUri(Map<String, String> song) {
+// The private Android provider checks for embedded art before using the app icon.
+Uri _artUri(Map<String, String> song) {
   final own = song['cover'] ?? '';
   if (own.isNotEmpty) return Uri.file(own);
   final album = song['albumCover'] ?? '';
   if (album.isNotEmpty) return Uri.file(album);
-  return null;
+  return Uri(
+    scheme: 'content',
+    host: 'com.musicvault.data.playbackart',
+    pathSegments: [song['id']!],
+    queryParameters: {'size': song['size'] ?? ''},
+  );
 }
 
 // Plays [songs] starting from [index].
