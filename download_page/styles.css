@@ -331,7 +331,7 @@ main[id] {
   color: var(--on-primary);
 }
 
-.button-primary:not([aria-disabled="true"]):hover {
+.button-primary:hover {
   background: var(--primary-hover);
   border-color: var(--primary-hover);
   transform: translateY(-1px);
@@ -346,16 +346,10 @@ main[id] {
   background: var(--surface-alt);
 }
 
-.button[aria-disabled="true"] {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
+
 
 .download-meta,
-.download-status {
-  color: var(--muted);
-  font-size: 12px;
-}
+
 
 .download-meta {
   display: flex;
@@ -372,13 +366,9 @@ main[id] {
   background: var(--muted);
 }
 
-.download-status {
-  margin-top: 4px;
-}
 
-.download-status:empty {
-  display: none;
-}
+
+
 
 .hero-benefits {
   display: flex;
@@ -401,7 +391,7 @@ main[id] {
   height: 15px;
 }
 
-/* Real previews framed as a matching pair of Android handsets. */
+/* Android preview */
 .showcase {
   position: relative;
   isolation: isolate;
@@ -422,20 +412,9 @@ main[id] {
   background: var(--preview);
 }
 
-.phone-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 224px));
-  align-items: start;
-  justify-content: center;
-  gap: clamp(14px, 2.2vw, 26px);
-}
 
-.phone-preview {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: center;
-}
+
+
 
 .phone-frame {
   position: relative;
@@ -866,10 +845,7 @@ main[id] {
     font-size: 15px;
   }
 
-  .phone-pair {
-    grid-template-columns: repeat(2, minmax(0, 199px));
-    gap: 16px;
-  }
+
 
   .main-nav {
     gap: 23px;
@@ -986,10 +962,7 @@ main[id] {
     max-width: 520px;
   }
 
-  .phone-pair {
-    grid-template-columns: repeat(2, minmax(0, 218px));
-    gap: 22px;
-  }
+
 
   .feature-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1100,10 +1073,7 @@ main[id] {
     padding: 2px 4px;
   }
 
-  .phone-pair {
-    grid-template-columns: repeat(2, minmax(0, 198px));
-    gap: 12px;
-  }
+
 
   .phone-frame {
     padding: 4px;
@@ -1213,10 +1183,7 @@ main[id] {
     padding-inline: 3px;
   }
 
-  .phone-pair {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
+
 
   .feature-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1282,16 +1249,14 @@ main[id] {
   }
 }
 
-/* Fit the paired preview comfortably on short laptop displays. */
+/* Fit the preview comfortably on short laptop displays. */
 @media (min-width: 821px) and (max-height: 750px) {
   .hero {
     min-height: 0;
     padding-block: 23px 26px;
   }
 
-  .phone-pair {
-    grid-template-columns: repeat(2, minmax(0, 197px));
-  }
+
 }
 
 @media (min-width: 821px) and (max-height: 620px) {
@@ -1299,7 +1264,46 @@ main[id] {
     font-size: clamp(36px, 4vw, 50px);
   }
 
-  .phone-pair {
-    grid-template-columns: repeat(2, minmax(0, 174px));
+
+}
+
+/* A waveform behind the handset scales with the available column. */
+.showcase {
+  display: grid;
+  place-items: center;
+}
+
+.showcase::before {
+  inset: auto;
+  width: 84%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.showcase::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 100%;
+  height: 44%;
+  background: var(--accent);
+  opacity: 0.48;
+  mask: url("./assets/wave.svg") center / 100% 100% no-repeat;
+  -webkit-mask: url("./assets/wave.svg") center / 100% 100% no-repeat;
+}
+
+.showcase .phone-frame {
+  width: min(70%, clamp(204px, 29vh, 258px));
+  background: #111923;
+  border-color: #424e60;
+}
+
+@media (max-width: 820px) {
+  .showcase {
+    max-width: 410px;
+  }
+
+  .showcase .phone-frame {
+    width: min(68%, 210px);
   }
 }

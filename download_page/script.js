@@ -1,5 +1,4 @@
-const downloadButton = document.querySelector("#download-button");
-const downloadStatus = document.querySelector("#download-status");
+const preview = document.querySelector(".phone-frame");
 const themeToggle = document.querySelector("#theme-toggle");
 const menuToggle = document.querySelector("#menu-toggle");
 const navigation = document.querySelector("#main-nav");
@@ -7,47 +6,6 @@ const navLinks = [...document.querySelectorAll(".nav-link")];
 const faqItems = [...document.querySelectorAll(".faq-list details")];
 
 document.documentElement.classList.add("js-ready");
-
-// APK download
-function setAvailability(isAvailable, message) {
-  downloadButton.setAttribute("aria-disabled", String(!isAvailable));
-  downloadStatus.textContent = message;
-}
-
-downloadButton.addEventListener("click", (event) => {
-  if (downloadButton.getAttribute("aria-disabled") === "true") {
-    event.preventDefault();
-  }
-});
-
-async function checkApkAvailability() {
-  // Browsers cannot reliably check a local APK using a file:// HEAD request.
-  if (window.location.protocol === "file:") {
-    setAvailability(false, "Open this page over HTTP to check the download.");
-    return;
-  }
-
-  setAvailability(false, "Checking APK availability…");
-
-  try {
-    const response = await fetch(downloadButton.href, {
-      method: "HEAD",
-      cache: "no-cache",
-    });
-    const contentType = response.headers.get("content-type") || "";
-    const contentLength = Number(response.headers.get("content-length"));
-    const isEmptyFile =
-      response.headers.has("content-length") && contentLength === 0;
-
-    if (!response.ok || contentType.includes("text/html") || isEmptyFile) {
-      throw new Error("APK is unavailable");
-    }
-
-    setAvailability(true, "");
-  } catch {
-    setAvailability(false, "The APK is not available yet. Please check back later.");
-  }
-}
 
 // Theme preference
 function getSavedTheme() {
@@ -61,6 +19,11 @@ function getSavedTheme() {
 function setTheme(theme) {
   const isDark = theme === "dark";
   document.documentElement.dataset.theme = theme;
+  preview.href = `./assets/music-vault-${theme}.svg`;
+  const screen = preview.querySelector("img");
+  screen.src = preview.href;
+  screen.alt = isDark ? "Music Vault song list" : "Music Vault album grid";
+
   themeToggle.setAttribute(
     "aria-label",
     isDark ? "Switch to light mode" : "Switch to dark mode",
@@ -236,4 +199,4 @@ function initScrollReveal() {
 }
 
 initScrollReveal();
-checkApkAvailability();
+
