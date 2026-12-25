@@ -7,4 +7,4 @@ Copy this download_page directory into the Music Vault repository. It uses plain
 3. For Vercel set the root directory to download_page, select Other and leave build and output overrides disabled. Ensure the APK is included in the deployment. If Git ignores it, check with `git check-ignore -v "download_page/downloads/Music Vault.apk"` from the repository root.
 4. Verify the downloaded filename and the signed build before sharing the link.
 
-The single phone switches between the two illustrative SVG previews with the site theme.
+The single phone switches between the two WebP screenshots with the site theme.

@@ -19,10 +19,10 @@ function getSavedTheme() {
 function setTheme(theme) {
   const isDark = theme === "dark";
   document.documentElement.dataset.theme = theme;
-  preview.href = `./assets/music-vault-${theme}.svg`;
+  preview.href = `./assets/music-vault-${theme}.webp`;
   const screen = preview.querySelector("img");
   screen.src = preview.href;
-  screen.alt = isDark ? "Music Vault song list" : "Music Vault album grid";
+  screen.alt = `Music Vault song list in ${theme} mode`;
 
   themeToggle.setAttribute(
     "aria-label",
