@@ -238,7 +238,7 @@ class _NowPlayingState extends State<NowPlaying> {
                           ),
                           const SizedBox(height: 24),
 
-                          // title + artist + album
+                          // title + artist
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 28),
                             child: Column(
@@ -264,13 +264,6 @@ class _NowPlayingState extends State<NowPlaying> {
                                     fontWeight: FontWeight.w600,
                                     color: scheme.secondary,
                                   ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  song['album'] ?? '',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: 14, color: muted),
                                 ),
                               ],
                             ),
